@@ -45,7 +45,7 @@
   },
   {
     "path": "apps/api/src/app/app.module.ts",
-    "sha256": "93add1c2b244e3dc584ae9d87b18df26ef5578d1d19abaa30c93504e0a80bcaa"
+    "sha256": "868173b36d8fa7ccdcc123e87f9d4615db2f0314ab36b40e860cefe4fe02fba3"
   },
   {
     "path": "apps/api/src/demo-seed.ts",
@@ -213,7 +213,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/work-tools.controller.ts",
-    "sha256": "29d5306fa68bacff4b9f2fdd88cdfdc1c46dc20795edc189571210ddb1b27440"
+    "sha256": "1eeb5d0a72d09ed168bb7f009795f6b154bd16a9f9c4adcb9151c4ea4ef1b280"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/workspace.controller.ts",
@@ -221,7 +221,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/workspace.service.ts",
-    "sha256": "12d2d41eeb829a4868e8e71764bdd9b09e0aa35cee3a3bcbaaed059bdc266efe"
+    "sha256": "738e4b61cf9c8fb140a2170ace69152f4c4a35388356468d30d36700607afd35"
   },
   {
     "path": "libs/customer/api/shared/src/index.ts",
@@ -505,7 +505,11 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/migrations/workspace-workflows.ts",
-    "sha256": "47cbbf99599da9199caa1c28a42998954238676af58ee1eaf1bf7f7ee83faea0"
+    "sha256": "e8cbb73a6b823764b2084a6f11cd576b0a9e3f6dcefb9dfc2d12ec7732e67742"
+  },
+  {
+    "path": "libs/shared/api/config/src/lib/prepare-database.ts",
+    "sha256": "5019cb577940dadad80f0f206d4bf9c03f6d0e8a63ce7a6122a633fb894fd355"
   },
   {
     "path": "libs/shared/api/config/src/lib/runtime.ts",
@@ -529,7 +533,7 @@
   },
   {
     "path": "libs/shared/api/validations/src/lib/input.ts",
-    "sha256": "69e67bd5b5f4238817f79f07ffb6aec8e541466772136b1cbdcaf6646fe2f79c"
+    "sha256": "852c69c5e13d592ccd4214f9da650cb54a69a64f0c04b2c445cfe35ee45bc438"
   },
   {
     "path": "libs/shared/client-server/src/index.ts",
@@ -1081,11 +1085,11 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "0a8844eb3fc213e034d07aab7426c0ea6d2bc19f8719675337636628cf0f6160"
+    "sha256": "3376e864db7c96e23b9f380788a74ea7ffd898d56d5c42e0bb34b22eb964b7fe"
   },
   {
     "path": "test/workspace-rules.test.cjs",
-    "sha256": "5cb6e2843812e52a250cc6ceb143f70b5e7fbedc026fcbccc5bdc7c6a286ea72"
+    "sha256": "059542c9f516f758a86e542823d80e9566df76f7cc34108c7c9dd34b5bfeafe6"
   },
   {
     "path": "tools/audit-workflows.cjs",

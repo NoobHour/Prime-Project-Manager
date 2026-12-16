@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import sanitizeHtml from 'sanitize-html';
 
 /** Accepts a value and bounds; returns trimmed text or rejects invalid input. */
@@ -16,6 +16,13 @@ export function text(
   if (required && !result)
     throw new BadRequestException(`${label} is required.`);
   return result;
+}
+/** Accepts a submitted edit version; rejects anything SQL could coerce into a match. */
+export function recordVersion(value: unknown) {
+  if (!Number.isSafeInteger(value))
+    throw new ConflictException(
+      'This record changed. Reload before saving.',
+    );
 }
 /** Accepts an email; returns a normalized address suitable for unique lookup. */
 export function email(value: unknown, optional = false) {

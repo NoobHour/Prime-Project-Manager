@@ -1,7 +1,7 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { UserService } from '@mgmt/user/api/shared';
-import { paging, richText, text } from '@mgmt/shared/api/validations/src/lib/input';
+import { paging, recordVersion, richText, text } from '@mgmt/shared/api/validations/src/lib/input';
 import { WorkspaceService, visibleJob } from './workspace.service';
 
 // Archived work remains accessible through explicit links; orphaned customer jobs do not become internal projects.
@@ -46,6 +46,7 @@ export class WorkToolsController {
   /** Accepts an administrator, template ID and versioned draft; updates the template while leaving existing jobs unchanged. */
   @Put('templates/:id') async editTemplate(@Req() req: any, @Param('id') id: string, @Body() data: any) {
     this.users.requireAdmin(req.user);
+    recordVersion(data.version);
     const fields = this.templateFields(data);
     const changed = await this.db.query('UPDATE work_template SET name=?,body=?,priority=?,checklist=?,dueOffset=?,version=version+1 WHERE id=? AND version=? RETURNING version', [fields.name, fields.body, fields.priority, JSON.stringify(fields.checklist), fields.dueOffset, id, data.version]);
     if (!changed.length) throw new ConflictException('Template changed. Reload before saving.');

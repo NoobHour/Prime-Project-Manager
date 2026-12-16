@@ -4,7 +4,6 @@ import { JobCalendar1790800000000 } from '@mgmt/shared/api/config/src/lib/migrat
 import { JobDiscussionsFileTags1790900000000 } from '@mgmt/shared/api/config/src/lib/migrations/job-discussions-file-tags';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { existsSync } from 'node:fs';
 import { UserApiHandlersModule } from '@mgmt/user/api/handlers';
 import { CustomerApiHandlersModule } from '@mgmt/customer/api/handlers';
 import { User } from '@mgmt/user/api/shared';
@@ -20,18 +19,27 @@ import {
   runtime,
   persistDatabase,
 } from '@mgmt/shared/api/config/src/lib/runtime';
+import { prepareDatabase } from '@mgmt/shared/api/config/src/lib/prepare-database';
 // Schema initialization is permitted only for a new database, never for an existing one.
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'sqljs',
-      location: runtime.database,
-      autoSave: true,
-      migrations: [PlanningFields1790700000000, JobCalendar1790800000000, JobDiscussionsFileTags1790900000000, WorkspaceWorkflows1792200000000],
-      migrationsRun: true,
-      autoSaveCallback: persistDatabase,
-      entities: [User, Customer, Job, Calendar, Comment, FileSys, Upload],
-      synchronize: !existsSync(runtime.database),
+    TypeOrmModule.forRootAsync({
+      /** Accepts no input; inspects and backs up the closed database before returning its connection options. */
+      useFactory: async () => {
+        const { isNew } = await prepareDatabase(runtime.database);
+        return {
+          type: 'sqljs' as const,
+          location: runtime.database,
+          autoSave: true,
+          migrations: [PlanningFields1790700000000, JobCalendar1790800000000, JobDiscussionsFileTags1790900000000, WorkspaceWorkflows1792200000000],
+          migrationsRun: true,
+          autoSaveCallback: persistDatabase,
+          entities: [User, Customer, Job, Calendar, Comment, FileSys, Upload],
+          synchronize: isNew,
+          // A failed migration cannot succeed on retry; report it at once.
+          retryAttempts: 0,
+        };
+      },
     }),
     UserApiHandlersModule,
     CustomerApiHandlersModule,

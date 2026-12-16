@@ -939,6 +939,17 @@ test('PPM application workflows', async (t) => {
     await json(await request('PUT', '/staff/' + reviewer.id, { active: false }));
     await json(await request('GET', '/updates', null, { Cookie: reviewerCookie, 'X-CSRF-Token': reviewerToken }), 401);
   });
+  await t.test('values SQL could coerce are rejected before reaching a query', async () => {
+    for (const version of [true, '1', [], {}, 1.5, null]) {
+      await json(await request('PUT', '/workspace', { timezone: 'UTC', terminology: 'jobs', version }), 409);
+      await json(await request('PUT', '/templates/service', { name: 'Service visit', body: '', priority: 'normal', checklist: [], dueOffset: 1, version }), 409);
+    }
+    const start = '2027-01-01T10:00:00Z', end = '2027-01-01T11:00:00Z';
+    for (const jobSlug of [{ type: 'raw' }, ['a', 'b'], true]) {
+      await json(await request('POST', `/customers/${customer.slug}/calendar`, { subject: 'Visit', start, end, jobSlug }), 400);
+      await json(await request('POST', `/customers/${customer.slug}/comments`, { body: 'Message', jobSlug }), 400);
+    }
+  });
   await t.test('logout revokes old authentication cookies', async () => {
     await json(await request('POST', '/users/logout', {}), 201);
     await json(await request('GET', '/user'), 401);

@@ -8,6 +8,7 @@ const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { jobLifecycle, storedLane } = require('../dist/api/libs/customer/api/handlers/src/lib/job-lifecycle');
 const time = require('../dist/api/libs/shared/common/src/lib/workspace-time');
+const { prepareDatabase } = require('../dist/api/libs/shared/api/config/src/lib/prepare-database');
 const { WorkspaceWorkflows1792200000000 } = require('../dist/api/libs/shared/api/config/src/lib/migrations/workspace-workflows');
 
 /** Accepts no input; verifies contradictory payloads and historical states require deliberate reconciliation. */
@@ -37,6 +38,10 @@ test('workflow upgrade backs up the full data directory and its copy restores in
     await db.query("INSERT INTO customer VALUES('parent')");
     await db.driver.save();
     const before = fs.readFileSync(location);
+    assert.deepEqual(await prepareDatabase(location), { isNew: false });
+    // A restart before the migration commits reuses the same verified backup.
+    await prepareDatabase(location);
+    assert.equal(fs.readdirSync(path.join(directory, '.ppm-workflow-backups')).length, 1);
     await new WorkspaceWorkflows1792200000000().up(db.createQueryRunner());
     await db.driver.save();
     const backupRoot = path.join(directory, '.ppm-workflow-backups');
@@ -62,6 +67,17 @@ test('workflow upgrade backs up the full data directory and its copy restores in
     // This generated root contains only this test's fixtures and restored copies.
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+/** Accepts no input; an empty file left by an interrupted first start must still receive a schema. */
+test('missing and empty databases are both treated as new', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ppm-new-database-'));
+  try {
+    const location = path.join(root, 'prime.sqlite');
+    assert.deepEqual(await prepareDatabase(location), { isNew: true });
+    fs.writeFileSync(location, '');
+    assert.deepEqual(await prepareDatabase(location), { isNew: true });
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 /** Accepts no input; verifies date-only arithmetic, workspace midnight, DST gaps, repeated hours and half-hour transitions. */

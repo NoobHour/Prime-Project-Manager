@@ -1,23 +1,10 @@
 import { MigrationInterface, QueryRunner, TableColumn } from 'typeorm';
-import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { dirname, resolve, parse, join } from 'node:path';
 
 /** Additive workspace metadata preserves existing record identities, versions and attachment bytes. */
 export class WorkspaceWorkflows1792200000000 implements MigrationInterface {
   name = 'WorkspaceWorkflows1792200000000';
   /** Accepts a migration runner; adds missing workflow storage without reconciling historical job states. */
   async up(runner: QueryRunner) {
-    const location = (runner.connection.options as any).location;
-    if (location && existsSync(location) && !(await runner.hasColumn('job', 'workKind')) && !(await runner.hasTable('workspace_settings'))) {
-      const directory = dirname(resolve(location));
-      if (directory === parse(directory).root) throw new Error('Move the database into a dedicated data directory before upgrading.');
-      // Keep backups within the writable data mount: Docker deliberately makes the surrounding filesystem read-only.
-      // Snapshot all runtime files before workflow DDL, excluding only this reserved directory of older backup copies.
-      const entries = readdirSync(directory).filter((name) => name !== '.ppm-workflow-backups');
-      const backup = join(directory, '.ppm-workflow-backups', 'before-workflows-' + Date.now());
-      mkdirSync(backup, { recursive: true });
-      for (const name of entries) cpSync(join(directory, name), join(backup, name), { recursive: true, errorOnExist: true, force: false });
-    }
     if (await runner.hasTable('job')) {
       for (const [name, defaultValue] of [['workKind', "'customer'"], ['labels', "'[]'"]])
         if (!(await runner.hasColumn('job', name))) await runner.addColumn('job', new TableColumn({ name, type: 'text', default: defaultValue }));

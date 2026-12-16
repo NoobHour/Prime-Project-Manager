@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { JobService, CustomerService } from '@mgmt/customer/api/shared';
 import { EntityManager } from 'typeorm';
-import { date, paging, text } from '@mgmt/shared/api/validations/src/lib/input';
+import { date, paging, recordVersion, text } from '@mgmt/shared/api/validations/src/lib/input';
 import { validTimezone, wallTime } from '@mgmt/shared/common/src/lib/workspace-time';
 
 // All authenticated staff share this workspace. These predicates also exclude invalid legacy parent relationships.
@@ -19,6 +19,7 @@ export class WorkspaceService {
     try { timezone = validTimezone(text(data.timezone, 'Timezone', 100, true)); }
     catch { throw new BadRequestException('Choose a valid IANA timezone, such as America/Chicago.'); }
     if (!['jobs', 'projects'].includes(data.terminology)) throw new BadRequestException('Choose Jobs/Customers or Projects/Contacts.');
+    recordVersion(data.version);
     const manager = this.jobs.repository.manager;
     const changed = await manager.query('UPDATE workspace_settings SET timezone=?, terminology=?, version=version+1 WHERE id=1 AND version=? RETURNING version', [timezone, data.terminology, data.version]);
     if (!changed.length) throw new ConflictException('Workspace settings changed. Reload before saving.');
@@ -37,6 +38,8 @@ export class WorkspaceService {
   }
   /** Accepts a customer/team identity and optional job; returns a validated resource scope, never converting legacy orphans into internal work. */
   async scope(customerSlug: string, jobSlug = '', discussion = false) {
+    // Request values reach this lookup, so objects and arrays must be rejected before they become query criteria.
+    jobSlug = text(jobSlug, 'Job', 100);
     if (customerSlug === '__team__') {
       if (!discussion || jobSlug) throw new BadRequestException('Team scope supports general discussion only.');
       return { customerSlug, jobSlug: '', archived: false };

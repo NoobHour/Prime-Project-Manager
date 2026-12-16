@@ -1,0 +1,78 @@
+import {
+  cpSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+} from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join, parse, resolve } from 'node:path';
+import { DataSource } from 'typeorm';
+
+const backups = '.ppm-workflow-backups';
+
+/** Accepts the database path; backs up the data directory before a one-way upgrade and reports whether the schema must be created. Runs before the application connects. */
+export async function prepareDatabase(location: string) {
+  if (!existsSync(location)) return { isNew: true };
+  const { isNew, upgrade } = await inspect(location);
+  if (upgrade) await backUp(location, upgrade);
+  return { isNew };
+}
+
+/** Accepts an existing database; returns whether it has no tables and which backup it needs, leaving no connection open. */
+async function inspect(location: string) {
+  const db = new DataSource({ type: 'sqljs', location, autoSave: false });
+  await db.initialize();
+  try {
+    const tables = new Set<string>(
+      (
+        await db.query(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+        )
+      ).map((row: any) => row.name),
+    );
+    let upgrade = '';
+    if (tables.has('job') && !tables.has('workspace_settings')) {
+      const columns = await db.query('PRAGMA table_info(job)');
+      if (!columns.some((column: any) => column.name === 'workKind'))
+        upgrade = 'before-workflows';
+    }
+    // A failed first start can leave an empty file; that is still a new database.
+    return { isNew: tables.size === 0, upgrade };
+  } finally {
+    await db.destroy();
+  }
+}
+
+/** Accepts a closed database and label; publishes one complete copy of the data directory per database state. */
+async function backUp(location: string, label: string) {
+  const directory = dirname(resolve(location));
+  if (directory === parse(directory).root)
+    throw new Error(
+      'Move the database into a dedicated data directory before upgrading.',
+    );
+  const hash = createHash('sha256');
+  for await (const bytes of createReadStream(location)) hash.update(bytes);
+  // Naming by content stops a restart loop from filling the disk with identical backups.
+  const target = join(
+    directory,
+    backups,
+    `${label}-${hash.digest('hex').slice(0, 16)}`,
+  );
+  if (existsSync(target)) return;
+  const partial = target + '.partial';
+  rmSync(partial, { recursive: true, force: true });
+  mkdirSync(partial, { recursive: true });
+  try {
+    // Keep backups inside the writable data mount, excluding older backups from each copy.
+    for (const name of readdirSync(directory))
+      if (name !== backups)
+        cpSync(join(directory, name), join(partial, name), { recursive: true });
+    renameSync(partial, target);
+  } catch (error) {
+    rmSync(partial, { recursive: true, force: true });
+    throw error;
+  }
+}
