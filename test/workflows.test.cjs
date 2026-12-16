@@ -976,6 +976,20 @@ test('PPM application workflows', async (t) => {
     await json(await request('POST', '/customers', { name: 'In-place write' }), 201);
     assert.equal(fs.statSync(database, { bigint: true }).ino, before);
   });
+  await t.test('a new workspace enforces every foreign key', () => {
+    const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'), { readonly: true });
+    try {
+      assert.equal(db.prepare("SELECT count(*) FROM (SELECT DISTINCT m.name,f.id FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table')").pluck().get(), 22);
+      assert.deepEqual(db.pragma('foreign_key_check'), []);
+      assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE name='IDX_calendar_range'").get(), 'Migrations must run after the tables exist');
+    } finally { db.close(); }
+  });
+  await t.test('history omits generated key columns', async () => {
+    const created = (await json(await request('POST', '/jobs', { customerSlug: customer.slug, job: { name: 'History shape' } }), 201)).data;
+    const history = (await json(await request('GET', `/jobs/${created.jobSlug}/history`))).listData;
+    assert.ok(history.length, 'Expected a recorded event');
+    assert.deepEqual(Object.keys(history[0]), ['sequence', 'jobSlug', 'actorId', 'kind', 'beforeValue', 'afterValue', 'messageId', 'recipientId', 'createdAt', 'actor']);
+  });
   await t.test('deleting a file removes its bytes with its metadata', async () => {
     const created = (await json(await request('POST', `/customers/${customer.slug}/files`, upload(Buffer.from('bytes to remove'), 'remove.txt')), 201)).data;
     const stored = () => {

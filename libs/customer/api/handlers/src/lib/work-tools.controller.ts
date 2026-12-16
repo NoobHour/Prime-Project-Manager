@@ -5,6 +5,8 @@ import { paging, recordVersion, richText, text } from '@mgmt/shared/api/validati
 import { WorkspaceService, visibleJob } from './workspace.service';
 
 // Archived work remains accessible through explicit links; orphaned customer jobs do not become internal projects.
+// Never select e.*: work_event also has generated key columns, which are storage details rather than API fields.
+const eventColumns = 'e.sequence,e.jobSlug,e.actorId,e.kind,e.beforeValue,e.afterValue,e.messageId,e.recipientId,e.createdAt';
 const accessibleJob = `j.deletedDate IS NULL AND ((j.workKind='internal' AND j.customerSlug='') OR (j.workKind='customer' AND c.slug=j.customerSlug AND c.deletedDate IS NULL))`;
 
 @Controller()
@@ -92,7 +94,7 @@ export class WorkToolsController {
   @Get('jobs/:jobSlug/history') async history(@Req() req: any, @Param('jobSlug') jobSlug: string, @Query() query: any) {
     await this.workspace.jobScope(jobSlug);
     const page = paging(query);
-    return { success: true, following: !!(await this.db.query('SELECT 1 FROM job_follow WHERE userId=? AND jobSlug=?', [req.user.id, jobSlug])).length, listData: await this.db.query('SELECT e.*,u.username AS actor FROM work_event e LEFT JOIN user u ON u.id=e.actorId WHERE jobSlug=? ORDER BY sequence DESC LIMIT ? OFFSET ?', [jobSlug, page.take, page.skip]), total: (await this.db.query('SELECT count(*) AS count FROM work_event WHERE jobSlug=?', [jobSlug]))[0].count };
+    return { success: true, following: !!(await this.db.query('SELECT 1 FROM job_follow WHERE userId=? AND jobSlug=?', [req.user.id, jobSlug])).length, listData: await this.db.query(`SELECT ${eventColumns},u.username AS actor FROM work_event e LEFT JOIN user u ON u.id=e.actorId WHERE jobSlug=? ORDER BY sequence DESC LIMIT ? OFFSET ?`, [jobSlug, page.take, page.skip]), total: (await this.db.query('SELECT count(*) AS count FROM work_event WHERE jobSlug=?', [jobSlug]))[0].count };
   }
   /** Accepts an account, job and explicit boolean; follows or unfollows only that job for this user. */
   @Put('jobs/:jobSlug/follow') async follow(@Req() req: any, @Param('jobSlug') jobSlug: string, @Body() data: any) {
@@ -108,7 +110,7 @@ export class WorkToolsController {
     const sql = `SELECT max(e.sequence) AS sequence,e.jobSlug,e.kind,count(*) AS count FROM work_event e JOIN job j ON j.jobSlug=e.jobSlug LEFT JOIN customer c ON c.slug=j.customerSlug LEFT JOIN update_read r ON r.userId=? AND r.jobSlug=e.jobSlug WHERE ${accessibleJob} AND e.actorId<>? AND e.sequence>COALESCE(r.sequence,0) AND (e.recipientId=? OR EXISTS(SELECT 1 FROM job_follow f WHERE f.userId=? AND f.jobSlug=e.jobSlug)) GROUP BY e.jobSlug,e.kind`;
     const args = [req.user.id, req.user.id, req.user.id, req.user.id];
     const total = (await this.db.query(`SELECT count(*) AS count FROM (${sql})`, args))[0].count;
-    const rows = await this.db.query(`SELECT e.*,x.count,j.name AS jobName,u.username AS actor FROM (${sql}) x JOIN work_event e ON e.sequence=x.sequence JOIN job j ON j.jobSlug=e.jobSlug LEFT JOIN user u ON u.id=e.actorId ORDER BY e.sequence DESC LIMIT ? OFFSET ?`, [...args, page.take, page.skip]);
+    const rows = await this.db.query(`SELECT ${eventColumns},x.count,j.name AS jobName,u.username AS actor FROM (${sql}) x JOIN work_event e ON e.sequence=x.sequence JOIN job j ON j.jobSlug=e.jobSlug LEFT JOIN user u ON u.id=e.actorId ORDER BY e.sequence DESC LIMIT ? OFFSET ?`, [...args, page.take, page.skip]);
     return { success: true, listData: rows, total };
   }
   /** Accepts an account, job and last displayed event; advances only that job's read position without swallowing later events. */

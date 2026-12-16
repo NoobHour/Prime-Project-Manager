@@ -45,7 +45,7 @@
   },
   {
     "path": "apps/api/src/app/app.module.ts",
-    "sha256": "4cb1381b43bb6195aebb64fcae03efd65526b3172d2a7b94077ffaba99e58d70"
+    "sha256": "bbfb06deb3bd6f272e6cdfe771bc1b392d35c3e22c5cbdbefd8db70968528592"
   },
   {
     "path": "apps/api/src/demo-seed.ts",
@@ -213,7 +213,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/work-tools.controller.ts",
-    "sha256": "1eeb5d0a72d09ed168bb7f009795f6b154bd16a9f9c4adcb9151c4ea4ef1b280"
+    "sha256": "e4d3c2cf31479927fcb04ea3d31f268d0caf5389afff5834d0f0f81a4fdd9082"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/workspace.controller.ts",
@@ -500,6 +500,10 @@
     "sha256": "76598bbdb4341114da45f6b9033fd31e6910d193c5f7ccc57c96af590a5d89fb"
   },
   {
+    "path": "libs/shared/api/config/src/lib/migrations/foreign-keys.ts",
+    "sha256": "418fe4b422962582ac15d4aeb6ab23cc67411cde21bc7b66c9e3a52638eb22b8"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/migrations/job-calendar.ts",
     "sha256": "64b856772b800f27832b4c85c84fe2956816aa5eeb7dc1abd9c724ccdb787c1a"
   },
@@ -517,7 +521,7 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/prepare-database.ts",
-    "sha256": "18c0ac3164ff4766467ce7eaf20b61ab90f82a9e7cd83f2a8efee5f68a690efb"
+    "sha256": "1456523e2e948c2a2ce970127c7bec90094600998ab56052add85ba2836b7a14"
   },
   {
     "path": "libs/shared/api/config/src/lib/relationships.ts",
@@ -1093,7 +1097,7 @@
   },
   {
     "path": "test/relationships.test.cjs",
-    "sha256": "3f888cd0b73f0eccd6c6a2a9a56321f14dc05d81cbd5b7e97b28496965a94454"
+    "sha256": "020d2e6d71998ec054957c2125df1dcd7a7a9d16ddc1fea73fda8144d270fbdd"
   },
   {
     "path": "test/rich-text.test.cjs",
@@ -1113,7 +1117,7 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "36ac5676153d1a8bacf4978d0fc02042362bf0ad0ccce69dc77b130b1a6373c8"
+    "sha256": "def4887a4e4a96994d95deb8f5ffa740a245b9da4b9663759fc545bb6d614185"
   },
   {
     "path": "test/workspace-rules.test.cjs",

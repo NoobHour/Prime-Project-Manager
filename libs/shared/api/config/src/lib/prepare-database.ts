@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, parse, resolve } from 'node:path';
+import { DataSource } from 'typeorm';
 import Database = require('better-sqlite3');
 
 const backups = '.ppm-workflow-backups';
@@ -19,6 +20,22 @@ export async function prepareDatabase(location: string) {
   const { isNew, upgrade } = inspect(location);
   if (upgrade) await backUp(location, upgrade);
   return { isNew };
+}
+
+/** Accepts an unconnected data source; connects it, creating a new database's tables before migrating them. */
+export async function connectDatabase(source: DataSource) {
+  const { synchronize } = source.options;
+  // TypeORM's own startup migrates before it synchronizes, so migrations would find no tables in a new database.
+  source.setOptions({ synchronize: false, migrationsRun: false });
+  await source.initialize();
+  try {
+    if (synchronize) await source.synchronize();
+    await source.runMigrations();
+    return source;
+  } catch (error) {
+    await source.destroy();
+    throw error;
+  }
 }
 
 /** Accepts an existing database; returns whether it has no tables and which backup it needs, leaving no connection open. */
@@ -44,6 +61,10 @@ function inspect(location: string) {
       const columns = db.pragma('table_info(filesys)') as { name: string }[];
       if (columns.some((column) => column.name === 'content'))
         upgrade = 'before-file-content';
+    }
+    if (!upgrade && tables.has('job')) {
+      if (!(db.pragma('foreign_key_list(job)') as unknown[]).length)
+        upgrade = 'before-foreign-keys';
     }
     // A failed first start can leave an empty file; that is still a new database.
     return { isNew: tables.size === 0, upgrade };
