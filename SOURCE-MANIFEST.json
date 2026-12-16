@@ -33,7 +33,7 @@
   },
   {
     "path": "SECURITY.md",
-    "sha256": "e6e25fa4a4daa85fde223de2b76307153fd257a4d9f5b702fa27dae6614061d0"
+    "sha256": "a488c3074aa8c2c4871ea04b3187d628bfbc36880e73c0a4f36cc9eefafe37fa"
   },
   {
     "path": "THIRD_PARTY_NOTICES.md",
@@ -1061,11 +1061,11 @@
   },
   {
     "path": "pnpm-lock.yaml",
-    "sha256": "f48883d18c0049307ae45e5d635bf5401c14c23a78b3ea05b4d8f500e0b1f61f"
+    "sha256": "6ceabfd467949830ad2794bdb2da8f4efbc3e184d26620bae73b601ffb90dcda"
   },
   {
     "path": "pnpm-workspace.yaml",
-    "sha256": "6553eb8eb829571a056290a8f6f2b0a9ef30c21b6efaf44142d02baff3c90152"
+    "sha256": "ebc00a77c0fed24c8ccf88f72f5d4bea91e1332052c26da255c600c5b443195e"
   },
   {
     "path": "proxy.conf.json",

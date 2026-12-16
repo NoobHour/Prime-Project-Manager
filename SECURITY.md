@@ -10,8 +10,22 @@ Do not post credentials, customer information or exploit details in a public iss
 
 Security-relevant changes should include regression coverage for authorization, input validation, CSRF, session revocation and migration preservation. Dependency updates must preserve the lockfile and pass the build/tests.
 
-## Known dependency advisory
+## Known dependency advisories
 
-The October 1, 2026 production lockfile audit reports one low-severity advisory for Quill 2.0.3: [GHSA-v3m3-f69x-jf25](https://github.com/advisories/GHSA-v3m3-f69x-jf25), HTML-export XSS. The registry reports no patched version at this checkpoint. The editor remains enabled; this is an open upstream dependency risk, not a clean audit result.
+The December 16, 2026 lockfile audit is not clean. The production audit reports one advisory and the full audit, which adds development tools, reports 22 more.
 
-Rich text is untrusted. The API sanitizes it with a formatting-only allowlist before storing/returning it; Angular also sanitizes rendered HTML. Scripts, event attributes, styles, embedded media and unsafe link schemes are disallowed server-side. Regression tests exercise hostile HTML through this sanitizer. These controls mitigate the application's saved/rendered-content path; they do not constitute a fix of Quill itself. Do not add raw HTML export or bypass sanitization. Reassess this advisory before a hosted release and when updating the editor.
+### Quill (production)
+
+Quill 2.0.3 has a low-severity HTML-export XSS advisory, [GHSA-v3m3-f69x-jf25](https://github.com/advisories/GHSA-v3m3-f69x-jf25), and no patched release. The affected export is in use: PrimeNG's editor calls `getSemanticHTML()` on every edit.
+
+Rich text is untrusted. The API sanitizes it with a formatting-only allowlist before storing/returning it; Angular also sanitizes rendered HTML. Scripts, event attributes, styles, embedded media and unsafe link schemes are disallowed server-side. Regression tests exercise hostile HTML through this sanitizer. These controls mitigate the application's saved/rendered-content path; they do not constitute a fix of Quill itself. Do not render editor output as trusted HTML or bypass sanitization. Reassess this advisory before a hosted release and when updating the editor.
+
+### tar (development tools only)
+
+tar 7.5.24 has 22 advisories (21 high, one moderate), fixed only in tar 8.0.2 and later. It arrives through `@angular/cli` 21 by way of `pacote` and `node-gyp`, and is not in the production install.
+
+Do not force tar 8 with an override. Its extraction API changed and `pacote` 21 then fails to unpack packages, although the build and tests still pass. The CLI uses `pacote` only to read registry metadata during `ng update`, which does not unpack archives, and `pnpm-workspace.yaml` does not allow dependency native builds that would run `node-gyp`. Do not use these copies of `pacote` or `node-gyp` on untrusted archives. Angular CLI 22 no longer depends on `pacote`, so a move to Angular 22 should remove this exception.
+
+### Overrides
+
+The overrides in `pnpm-workspace.yaml` patch other Angular build tools whose own ranges exclude the fixed releases. Remove each one when upstream ranges include the fix. Before adding another across a major version, run the tool that uses it: a passing build does not exercise every path.
