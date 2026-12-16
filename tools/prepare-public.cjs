@@ -105,6 +105,7 @@ for (const file of [
   'tools/check-public.cjs',
   'tools/source-bytes.cjs',
   'tools/audit-workflows.cjs',
+  'libs/shared/api/config/src/lib/relationships.ts',
   'docs/WORKSPACE-WORKFLOWS.md',
   'tools/build.cjs',
   'tools/start.cjs',

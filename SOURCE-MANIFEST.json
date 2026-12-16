@@ -520,6 +520,10 @@
     "sha256": "18c0ac3164ff4766467ce7eaf20b61ab90f82a9e7cd83f2a8efee5f68a690efb"
   },
   {
+    "path": "libs/shared/api/config/src/lib/relationships.ts",
+    "sha256": "166db34e01972e2332dfedee4ef1f16e68f9ff5219997adede963b7200ea9ea0"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/runtime.ts",
     "sha256": "d158ad3ce63cc4eb807cc6b772f72945c57eb4632d5fad3ea24fc0fe3676313f"
   },
@@ -1088,6 +1092,10 @@
     "sha256": "c9e20b7a89b709abbe76545c7a9412bb2423fb22faa6568f14659431084ca80f"
   },
   {
+    "path": "test/relationships.test.cjs",
+    "sha256": "3f888cd0b73f0eccd6c6a2a9a56321f14dc05d81cbd5b7e97b28496965a94454"
+  },
+  {
     "path": "test/rich-text.test.cjs",
     "sha256": "57fba095b50c02381ba6f863138b3084fa0e18eafe2a6e03f883fe1b22ff62f7"
   },
@@ -1113,7 +1121,7 @@
   },
   {
     "path": "tools/audit-workflows.cjs",
-    "sha256": "0124a617dff3ac6c79112b2c162b7cc46974d117dc815e3b8ab7a532b5099cd4"
+    "sha256": "935b3c23675f247431d3f9012c01860dc63c50bb1d95a5cf95df6bc907987b41"
   },
   {
     "path": "tools/build.cjs",
@@ -1137,7 +1145,7 @@
   },
   {
     "path": "tools/prepare-public.cjs",
-    "sha256": "d936629681752ca141f0113fec408d55ebca577e943c3e32e1f7b3b65cf0048e"
+    "sha256": "71c839a373163df2bd438e9e4c441f76a8d71729e422337bb9c62ee56c7546a6"
   },
   {
     "path": "tools/sandbox.cjs",
