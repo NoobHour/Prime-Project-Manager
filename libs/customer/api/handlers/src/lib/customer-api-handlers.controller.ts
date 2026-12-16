@@ -30,6 +30,7 @@ import {
   JobService,
   CalendarService,
   CommentService,
+  FileSys,
   FileSysService,
 } from '@mgmt/customer/api/shared';
 import { UserService } from '@mgmt/user/api/shared';
@@ -717,16 +718,14 @@ export class CustomerApiHandlersController {
       throw new NotFoundException('A selected file no longer exists.');
     if (rows.reduce((sum, f) => sum + Number(f.fileSize), 0) > 50 * 1024 * 1024)
       throw new BadRequestException('Select at most 50 MB per download.');
-    const files = await this.files.repository
-      .createQueryBuilder('f')
-      .addSelect('f.content')
-      .where('f.id IN (:...ids)', { ids: rows.map((f) => f.id) })
-      .getMany();
+    const contents = await this.files.contents(rows.map((f) => f.id));
+    if (contents.size !== rows.length)
+      throw new NotFoundException('A selected file no longer exists.');
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader('Content-Disposition', 'attachment; filename="files.zip"');
     res.send(
       zipFiles(
-        files.map((f) => ({ name: f.name, bytes: Buffer.from(f.content) })),
+        rows.map((f) => ({ name: f.name, bytes: contents.get(f.id) })),
       ),
     );
   }
@@ -782,34 +781,40 @@ export class CustomerApiHandlersController {
       (fileType === 'application/octet-stream' || file.size > 2 * 1024 * 1024)
     )
       throw new BadRequestException('Choose an image avatar under 2 MB.');
-    const used = await this.files.repository
-      .createQueryBuilder('f')
-      .select('COALESCE(SUM(CAST(f.fileSize AS INTEGER)),0)', 'bytes')
-      .getRawOne();
-    if (Number(used.bytes) + file.size > 500 * 1024 * 1024)
-      throw new BadRequestException('Workspace file storage is full.');
-    const row = await this.files.repository.save(
-      this.files.repository.create({
-        customerSlug,
-        jobSlug,
-        name,
-        fileType,
-        fileSize: String(file.size),
-        category,
-        content: file.buffer,
-        authorId: req.user.id,
-        filePath: '',
-        tags: this.fileTags(data.tags ?? []),
-        currentDir: '',
-      }),
+    const tags = this.fileTags(data.tags ?? []);
+    return this.files.repository.manager.transaction(
+      /** Accepts a transaction; checks the quota and commits metadata, bytes and any avatar together. */
+      async (manager) => {
+        const used = await manager
+          .getRepository(FileSys)
+          .createQueryBuilder('f')
+          .select('COALESCE(SUM(CAST(f.fileSize AS INTEGER)),0)', 'bytes')
+          .getRawOne();
+        if (Number(used.bytes) + file.size > 500 * 1024 * 1024)
+          throw new BadRequestException('Workspace file storage is full.');
+        const row = await this.files.store(
+          manager,
+          {
+            customerSlug,
+            jobSlug,
+            name,
+            fileType,
+            fileSize: String(file.size),
+            category,
+            authorId: req.user.id,
+            filePath: '',
+            tags,
+            currentDir: '',
+          },
+          file.buffer,
+        );
+        if (category === 'avatar')
+          await manager
+            .getRepository(Customer)
+            .update({ slug: customerSlug }, { avatar: `/api/files/${row.id}/view` });
+        return { success: true, data: row };
+      },
     );
-    if (category === 'avatar')
-      await this.customers.update(
-        { slug: customerSlug },
-        { avatar: `/api/files/${row.id}/view` },
-      );
-    const { content, ...metadata } = row;
-    return { success: true, data: metadata };
   }
   /** Accepts file ID and requested disposition; sends image bytes inline or any file as an authenticated download. */
   @Get('files/:id/:mode') async serveFile(
@@ -820,12 +825,13 @@ export class CustomerApiHandlersController {
     if (!['view', 'download'].includes(mode)) throw new NotFoundException();
     const row = await this.files.repository
       .createQueryBuilder('file')
-      .addSelect('file.content')
       .where('file.id=:id AND file.isArchived=0', { id })
       .getOne();
     if (!row) throw new NotFoundException();
     const inline = mode === 'view' && row.fileType.startsWith('image/');
     await this.workspace.scope(row.customerSlug, row.jobSlug);
+    const content = (await this.files.contents([id])).get(id);
+    if (!content) throw new NotFoundException();
     res.setHeader(
       'Content-Type',
       inline ? row.fileType : 'application/octet-stream',
@@ -836,7 +842,7 @@ export class CustomerApiHandlersController {
       'Content-Disposition',
       `${inline ? 'inline' : 'attachment'}; filename="file"; filename*=UTF-8''${encodeURIComponent(row.name).replace(/'/g, '%27')}`,
     );
-    res.send(Buffer.from(row.content));
+    res.send(content);
   }
   /** Accepts file identity and versioned metadata; renames or moves a file without moving server paths. */
   @Put('files/:id') async editFile(
@@ -880,11 +886,15 @@ export class CustomerApiHandlersController {
     const row = await this.files.findOne({ id });
     if (!row) throw new NotFoundException();
     this.author(req, row);
-    await this.customers.repository.update(
-      { avatar: `/api/files/${id}/view` },
-      { avatar: '' },
+    await this.files.repository.manager.transaction(
+      /** Accepts a transaction; clears avatar references and deletes the file together. */
+      async (manager) => {
+        await manager
+          .getRepository(Customer)
+          .update({ avatar: `/api/files/${id}/view` }, { avatar: '' });
+        await this.files.remove(manager, id);
+      },
     );
-    await this.files.repository.delete({ id });
     return { success: true, data: null };
   }
 }

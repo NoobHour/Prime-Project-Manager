@@ -976,6 +976,17 @@ test('PPM application workflows', async (t) => {
     await json(await request('POST', '/customers', { name: 'In-place write' }), 201);
     assert.equal(fs.statSync(database, { bigint: true }).ino, before);
   });
+  await t.test('deleting a file removes its bytes with its metadata', async () => {
+    const created = (await json(await request('POST', `/customers/${customer.slug}/files`, upload(Buffer.from('bytes to remove'), 'remove.txt')), 201)).data;
+    const stored = () => {
+      const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'), { readonly: true });
+      try { return db.prepare('SELECT count(*) FROM file_content WHERE fileId=?').pluck().get(created.id); }
+      finally { db.close(); }
+    };
+    assert.equal(stored(), 1);
+    await json(await request('DELETE', '/files/' + created.id));
+    assert.equal(stored(), 0);
+  });
   await t.test('pipelined deletes cannot be rolled back by a failing transaction', async () => {
     for (const count of [1, 3, 8]) for (const place of ['before', 'after', 'mixed']) {
       const deletes = [];

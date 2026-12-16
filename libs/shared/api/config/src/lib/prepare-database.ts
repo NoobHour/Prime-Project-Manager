@@ -40,6 +40,11 @@ function inspect(location: string) {
       if (!columns.some((column) => column.name === 'workKind'))
         upgrade = 'before-workflows';
     }
+    if (!upgrade && tables.has('filesys')) {
+      const columns = db.pragma('table_info(filesys)') as { name: string }[];
+      if (columns.some((column) => column.name === 'content'))
+        upgrade = 'before-file-content';
+    }
     // A failed first start can leave an empty file; that is still a new database.
     return { isNew: tables.size === 0, upgrade };
   } finally {

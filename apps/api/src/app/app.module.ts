@@ -1,4 +1,5 @@
 import { PlanningFields1790700000000 } from '@mgmt/shared/api/config/src/lib/migrations/planning-fields';
+import { FileContent1792600000000 } from '@mgmt/shared/api/config/src/lib/migrations/file-content';
 import { WorkspaceWorkflows1792200000000 } from '@mgmt/shared/api/config/src/lib/migrations/workspace-workflows';
 import { JobCalendar1790800000000 } from '@mgmt/shared/api/config/src/lib/migrations/job-calendar';
 import { JobDiscussionsFileTags1790900000000 } from '@mgmt/shared/api/config/src/lib/migrations/job-discussions-file-tags';
@@ -15,6 +16,7 @@ import {
   Calendar,
   Comment,
   FileSys,
+  FileContent,
   Upload,
 } from '@mgmt/customer/api/shared';
 import {
@@ -33,9 +35,9 @@ import { prepareDatabase } from '@mgmt/shared/api/config/src/lib/prepare-databas
           type: 'better-sqlite3' as const,
           database: runtime.database,
           prepareDatabase: configureDatabase,
-          migrations: [PlanningFields1790700000000, JobCalendar1790800000000, JobDiscussionsFileTags1790900000000, WorkspaceWorkflows1792200000000],
+          migrations: [PlanningFields1790700000000, JobCalendar1790800000000, JobDiscussionsFileTags1790900000000, WorkspaceWorkflows1792200000000, FileContent1792600000000],
           migrationsRun: true,
-          entities: [User, Customer, Job, Calendar, Comment, FileSys, Upload],
+          entities: [User, Customer, Job, Calendar, Comment, FileSys, FileContent, Upload],
           synchronize: isNew,
           // A failed migration cannot succeed on retry; report it at once.
           retryAttempts: 0,
