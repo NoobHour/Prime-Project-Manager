@@ -3,8 +3,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 process.chdir(root);
-if (Number(process.versions.node.split('.')[0]) !== 24)
-  throw new Error('Use Node.js 24 LTS.');
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major !== 24 || minor < 11)
+  throw new Error('Use Node.js 24 LTS, version 24.11 or later.');
 if (!fs.existsSync('node_modules/@nestjs/core'))
   throw new Error('Install dependencies first: pnpm install --frozen-lockfile');
 if (
