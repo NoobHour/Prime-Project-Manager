@@ -61,6 +61,9 @@ test('workflow upgrade backs up the full data directory and its copy restores in
     assert.equal(report.conflicts.length, 1);
     assert.equal(report.brokenRelationships.length, 0);
     assert.equal(createHash('sha256').update(fs.readFileSync(location)).digest('hex'), digest);
+    fs.writeFileSync(location + '-journal', 'unfinished');
+    await assert.rejects(() => audit(location), /unfinished journal/);
+    fs.rmSync(location + '-journal');
   } finally {
     if (restored?.isInitialized) await restored.destroy();
     await db.destroy();

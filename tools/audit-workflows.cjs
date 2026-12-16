@@ -3,6 +3,9 @@ const initSql = require('sql.js');
 
 /** Accepts a database filename; returns a read-only report of lifecycle conflicts and broken job relationships. */
 async function audit(filename) {
+  const journal = filename + '-journal';
+  if (fs.existsSync(journal) && fs.statSync(journal).size)
+    throw new Error('This database has an unfinished journal. Let the matching application version recover a copy before auditing it.');
   const SQL = await initSql();
   // sql.js reads a detached byte copy. This command never saves or changes the source database.
   const db = new SQL.Database(fs.readFileSync(filename));

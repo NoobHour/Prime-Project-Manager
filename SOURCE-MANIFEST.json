@@ -21,7 +21,7 @@
   },
   {
     "path": "CONTRIBUTING.md",
-    "sha256": "9d54f7e0d837eedd00fb6495a7ac6d9439b0930a0dd8a261a92b3c98c161a3af"
+    "sha256": "ba8be20413114769658fa33fc7efaf15caba00e6e5edbe666317aab9d5aea175"
   },
   {
     "path": "Dockerfile",
@@ -169,7 +169,7 @@
   },
   {
     "path": "docs/DOCKER.md",
-    "sha256": "76f3e5a4777442e2510e44849d398703bda851fbb8d27e25cd7b986cc75467aa"
+    "sha256": "5670e5127370d114aab3776f7f1e27e370bb5616d84f0c82eb1a3db627a11d75"
   },
   {
     "path": "docs/PORTFOLIO-DEMO.md",
@@ -181,11 +181,11 @@
   },
   {
     "path": "docs/PUBLIC-README.md",
-    "sha256": "31ea8159c4d820708fdd8f980c4ca60f62e96c091e8c4d826141d3aea3cfdacf"
+    "sha256": "df4e9a139aad6b04be26e0a742b348e39862eaeb5d83d99c716f419683f650c5"
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "8ea35126be8473b2d681f4064a7d0078bc23d548a5b27fdec07b6f15e10d2bf6"
+    "sha256": "6a06522d458fcd64c3d792aacc4838dcc715aec8073da46ec19b2f1e305b2613"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -1109,11 +1109,11 @@
   },
   {
     "path": "test/workspace-rules.test.cjs",
-    "sha256": "059542c9f516f758a86e542823d80e9566df76f7cc34108c7c9dd34b5bfeafe6"
+    "sha256": "645fca995bd91981f14926dd6d5d25e7c0809cfafad8a1e222d4a2138e74787c"
   },
   {
     "path": "tools/audit-workflows.cjs",
-    "sha256": "46cdf78dcff692da04460dc65a03e17805fbcec421643d44c15f2514dea3ffb8"
+    "sha256": "0124a617dff3ac6c79112b2c162b7cc46974d117dc815e3b8ab7a532b5099cd4"
   },
   {
     "path": "tools/build.cjs",
@@ -1157,7 +1157,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "31ea8159c4d820708fdd8f980c4ca60f62e96c091e8c4d826141d3aea3cfdacf"
+    "sha256": "df4e9a139aad6b04be26e0a742b348e39862eaeb5d83d99c716f419683f650c5"
   },
   {
     "path": ".gitignore",
