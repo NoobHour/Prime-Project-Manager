@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { hash, compare } from 'bcryptjs';
 import { createHash } from 'node:crypto';
 import { User } from './user.entity';
@@ -97,16 +97,25 @@ export class UserService extends BaseService<User> {
     });
     if (existing)
       throw new ConflictException('Email or name is already in use.');
-    return this.repository.save(
-      this.repository.create({
-        username,
-        email: address,
-        password: await this.hashPassword(data.password),
-        role,
-        bio: '',
-        image: '',
-        active: true,
-      }),
+    const password = await this.hashPassword(data.password);
+    return this.repository.manager.transaction(
+      /** Accepts a transaction; returns the new account after rechecking identity claimed during hashing. */
+      async (manager) => {
+        const users = manager.getRepository(User);
+        if (await users.exists({ where: [{ email: address }, { username }] }))
+          throw new ConflictException('Email or name is already in use.');
+        return users.save(
+          users.create({
+            username,
+            email: address,
+            password,
+            role,
+            bio: '',
+            image: '',
+            active: true,
+          }),
+        );
+      },
     );
   }
   /** Accepts user ID and editable profile; verifies current password and returns the changed account. */
@@ -120,6 +129,8 @@ export class UserService extends BaseService<User> {
         !(await compare(data.currentPassword || '', user.password)))
     )
       throw new BadRequestException('Current password is incorrect.');
+    if (!user.active) throw new UnauthorizedException();
+    const readVersion = user.version;
     const credentialsChanged =
       email(data.email) !== user.email || !!data.password;
     user.email = email(data.email);
@@ -143,7 +154,40 @@ export class UserService extends BaseService<User> {
     user.image = image;
     if (data.password) user.password = await this.hashPassword(data.password);
     if (credentialsChanged) user.sessionVersion++;
-    return this.repository.save(user);
+    await this.repository.manager.transaction(
+      /** Accepts a transaction; writes only editable columns if nothing changed or revoked the account since it was read. */
+      async (manager) => {
+        const users = manager.getRepository(User);
+        const taken = await users.exists({
+          where: [
+            { email: user.email, id: Not(id) },
+            { username: user.username, id: Not(id) },
+          ],
+        });
+        if (taken)
+          throw new ConflictException('Email or name is already in use.');
+        // Password checks yield to other requests. Never write active, role or an unrelated stale session version back.
+        const changed = await users.update(
+          { id, version: readVersion },
+          {
+            email: user.email,
+            username: user.username,
+            bio: user.bio,
+            jobTitle: user.jobTitle,
+            phone: user.phone,
+            image: user.image,
+            password: user.password,
+            sessionVersion: user.sessionVersion,
+          },
+        );
+        if (!changed.affected)
+          throw new ConflictException(
+            'Your account changed. Reload before saving.',
+          );
+      },
+    );
+    // The session is signed from what was written; rereading could adopt a revocation that happened afterwards.
+    return user;
   }
   /** Accepts a username; returns its public profile for the profile screen. */
   async getProfile(username: string) {

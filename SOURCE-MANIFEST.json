@@ -877,7 +877,7 @@
   },
   {
     "path": "libs/user/api/handlers/src/lib/user-api-handlers.controller.ts",
-    "sha256": "1fac0f16512c110b796d12cfe1cfe8e93a91a1f73d3888475651f3be994525c2"
+    "sha256": "b02a93f9276f739264607d35747f76e9240778841b9559a92722c6e661dc9ade"
   },
   {
     "path": "libs/user/api/handlers/src/lib/user-api-handlers.module.ts",
@@ -905,7 +905,7 @@
   },
   {
     "path": "libs/user/api/shared/src/lib/user.service.ts",
-    "sha256": "dcaf13393ee93cc37dfdc677102c46ed3ac73ee85306b71958a452ec4ee0ae6e"
+    "sha256": "50624769c2eb574d3b223dec2301e0e2dc1109c7006d0c12351a43b33f7161c0"
   },
   {
     "path": "libs/user/feature/src/index.ts",
@@ -1046,6 +1046,10 @@
   {
     "path": "proxy.conf.json",
     "sha256": "f48d34308ad74b578e5b7c965536101ad718412b558460c4a9f2bc9b9a954cd1"
+  },
+  {
+    "path": "test/accounts.test.cjs",
+    "sha256": "b098c08aabbea0cf1afb9bacfc40f6e47438f2b579050249c6eb84b66315b6a9"
   },
   {
     "path": "test/demo.test.cjs",
