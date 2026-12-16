@@ -45,7 +45,7 @@
   },
   {
     "path": "apps/api/src/app/app.module.ts",
-    "sha256": "868173b36d8fa7ccdcc123e87f9d4615db2f0314ab36b40e860cefe4fe02fba3"
+    "sha256": "2cf50ee73ea8e881ff11c747270b846b0ed2bb3851bcf32c3054aee61c1a0004"
   },
   {
     "path": "apps/api/src/demo-seed.ts",
@@ -201,7 +201,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "f639b9e9d9afdfa7abfd8e0db16509fc29a9876066fbf1249219d271d0223a20"
+    "sha256": "5c4d5dd5e4528d08bf2532c006047cdbbba4f704de996e264649d82013d6aaec"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
@@ -509,11 +509,15 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/prepare-database.ts",
-    "sha256": "5019cb577940dadad80f0f206d4bf9c03f6d0e8a63ce7a6122a633fb894fd355"
+    "sha256": "7831cc9d88216f47351fba5e75adff8cbcec0331e4a16ebda0ce893361e2cc3f"
   },
   {
     "path": "libs/shared/api/config/src/lib/runtime.ts",
-    "sha256": "bfc0138c1fed0b16c24ed51f54d86cfd09688581486201ef973e025c5f504c29"
+    "sha256": "d158ad3ce63cc4eb807cc6b772f72945c57eb4632d5fad3ea24fc0fe3676313f"
+  },
+  {
+    "path": "libs/shared/api/config/src/lib/sqlite-transactions.ts",
+    "sha256": "c794367c4d892c928fee3351b9d0ce23ea9d9cf7a2603a1d2bea2fb08bf03d8a"
   },
   {
     "path": "libs/shared/api/config/src/lib/zip.ts",
@@ -1037,15 +1041,15 @@
   },
   {
     "path": "package.json",
-    "sha256": "e7f767cb8a4247f045fec0fccb0aaedd31fb54f776e8c43e42d9decf56bae9bf"
+    "sha256": "bea0a55bd2743ae7f5bda6e99ec4a7ee797bd2bb61bf1ddcd015689a7b262272"
   },
   {
     "path": "pnpm-lock.yaml",
-    "sha256": "2a0c67ef6dbbe34e698d68f65ff10af3a8448fa4e52eb6079e0dad9569526b39"
+    "sha256": "f48883d18c0049307ae45e5d635bf5401c14c23a78b3ea05b4d8f500e0b1f61f"
   },
   {
     "path": "pnpm-workspace.yaml",
-    "sha256": "561de7eb8c39f2be4b0b66cc9c2a1af63914815b08271ab838631acec27585d9"
+    "sha256": "6553eb8eb829571a056290a8f6f2b0a9ef30c21b6efaf44142d02baff3c90152"
   },
   {
     "path": "proxy.conf.json",
@@ -1053,7 +1057,7 @@
   },
   {
     "path": "test/accounts.test.cjs",
-    "sha256": "b098c08aabbea0cf1afb9bacfc40f6e47438f2b579050249c6eb84b66315b6a9"
+    "sha256": "b7bdf43b53d9e43223ab3275db79ab2a8e4f75b7327c6f4c5f5f337dafb8c640"
   },
   {
     "path": "test/demo.test.cjs",
@@ -1084,8 +1088,12 @@
     "sha256": "2c82760c8d83e32deeec4aeeb36d7869d0f4a588bf47295665991b66a966f367"
   },
   {
+    "path": "test/transactions.test.cjs",
+    "sha256": "452bde05e225d356a4f9e4ee11abac9e3a98d0dcb014e1816f2a5d9cea21c495"
+  },
+  {
     "path": "test/workflows.test.cjs",
-    "sha256": "3376e864db7c96e23b9f380788a74ea7ffd898d56d5c42e0bb34b22eb964b7fe"
+    "sha256": "276ef66914a7b2ba6dfa8f309bf8ab3b87717d9611486bda5d76fff11e4807c5"
   },
   {
     "path": "test/workspace-rules.test.cjs",

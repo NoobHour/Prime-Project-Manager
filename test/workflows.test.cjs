@@ -63,6 +63,26 @@ async function json(response, status = 200) {
   assert.equal(response.status, status, await response.clone().text());
   return response.json();
 }
+/** Accepts requests; writes them to one socket at once and returns their response statuses in order. */
+function pipelined(requests) {
+  return new Promise((resolve, reject) => {
+    const text = requests.map(({ method, url, body }, index) => {
+      const content = body ? JSON.stringify(body) : '';
+      return [
+        `${method} /api${url} HTTP/1.1`,
+        'Host: localhost:39617', 'Origin: ' + origin, 'Cookie: ' + cookie, 'X-CSRF-Token: ' + token,
+        ...(body ? ['Content-Type: application/json', 'Content-Length: ' + Buffer.byteLength(content)] : []),
+        ...(index === requests.length - 1 ? ['Connection: close'] : []),
+        '', content,
+      ].join('\r\n');
+    }).join('');
+    const socket = require('node:net').connect(39617, 'localhost', () => socket.write(text));
+    let received = '';
+    socket.on('data', (data) => (received += data));
+    socket.on('error', reject);
+    socket.on('close', () => resolve([...received.matchAll(/HTTP\/1\.1 (\d{3})/g)].map((match) => Number(match[1]))));
+  });
+}
 /** Accepts a Host value; returns the readiness status using a raw request that preserves that header. */
 function readinessStatus(host) {
   return new Promise((resolve, reject) => {
@@ -948,6 +968,27 @@ test('PPM application workflows', async (t) => {
     for (const jobSlug of [{ type: 'raw' }, ['a', 'b'], true]) {
       await json(await request('POST', `/customers/${customer.slug}/calendar`, { subject: 'Visit', start, end, jobSlug }), 400);
       await json(await request('POST', `/customers/${customer.slug}/comments`, { body: 'Message', jobSlug }), 400);
+    }
+  });
+  await t.test('a write updates the database in place instead of replacing the whole file', async () => {
+    const database = path.join(directory, 'prime.sqlite');
+    const before = fs.statSync(database, { bigint: true }).ino;
+    await json(await request('POST', '/customers', { name: 'In-place write' }), 201);
+    assert.equal(fs.statSync(database, { bigint: true }).ino, before);
+  });
+  await t.test('pipelined deletes cannot be rolled back by a failing transaction', async () => {
+    for (const count of [1, 3, 8]) for (const place of ['before', 'after', 'mixed']) {
+      const deletes = [];
+      for (let i = 0; i < count; i++) {
+        const row = (await json(await request('POST', `/customers/${customer.slug}/comments`, { body: 'Delete me' }), 201)).data;
+        deletes.push({ id: row.id, method: 'DELETE', url: `/customers/${customer.slug}/comments/${row.id}` });
+      }
+      const failing = { method: 'POST', url: '/jobs', body: { customerSlug: 'missing', job: { name: 'Rolled back' } } };
+      const requests = place === 'before' ? [failing, ...deletes] : place === 'after' ? [...deletes, failing] : deletes.flatMap((item) => [failing, item]);
+      const statuses = await pipelined(requests);
+      assert.deepEqual(statuses, requests.map((item) => (item === failing ? 404 : 200)));
+      for (const { id } of deletes)
+        assert.equal((await json(await request('GET', `/customers/${customer.slug}/comments?id=${id}`))).total, 0, 'An acknowledged delete was rolled back');
     }
   });
   await t.test('logout revokes old authentication cookies', async () => {

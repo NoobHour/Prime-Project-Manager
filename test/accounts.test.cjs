@@ -7,18 +7,19 @@ const { DataSource } = require('typeorm');
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ppm-accounts-test-'));
 const password = 'Original-Fixture-2026!';
-let User, UserService, JwtService, db, service, user;
+let User, UserService, JwtService, isolateTransactions, db, service, user;
 
 /** Accepts no input; loads the compiled service only after pointing its runtime at this test's directory. */
 before(() => {
   process.env.MGMT_DATA_DIR = directory;
   ({ JwtService } = require('@nestjs/jwt'));
+  ({ isolateTransactions } = require('../dist/api/libs/shared/api/config/src/lib/sqlite-transactions'));
   ({ User } = require('../dist/api/libs/user/api/shared/src/lib/user.entity'));
   ({ UserService } = require('../dist/api/libs/user/api/shared/src/lib/user.service'));
 });
 /** Accepts no input; provides a fresh account database for each race. */
 beforeEach(async () => {
-  db = new DataSource({ type: 'sqljs', entities: [User], synchronize: true });
+  db = isolateTransactions(new DataSource({ type: 'better-sqlite3', database: ':memory:', entities: [User], synchronize: true }));
   await db.initialize();
   service = new UserService(db.getRepository(User), new JwtService({ secret: 'test-only' }));
   user = await service.register({ username: 'Casey', email: 'casey@example.test', password });

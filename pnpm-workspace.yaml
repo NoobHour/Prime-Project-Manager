@@ -1,5 +1,7 @@
 # The Angular build uses esbuild's verified platform binary; telemetry and optional native rebuilds stay disabled.
 allowBuilds:
+  # better-sqlite3 ships prebuilt binaries inside its lockfile-verified package.
+  better-sqlite3: false
   '@parcel/watcher': false
   '@scarf/scarf': false
   esbuild: true

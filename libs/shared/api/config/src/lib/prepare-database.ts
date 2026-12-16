@@ -9,40 +9,41 @@ import {
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, parse, resolve } from 'node:path';
-import { DataSource } from 'typeorm';
+import Database = require('better-sqlite3');
 
 const backups = '.ppm-workflow-backups';
 
 /** Accepts the database path; backs up the data directory before a one-way upgrade and reports whether the schema must be created. Runs before the application connects. */
 export async function prepareDatabase(location: string) {
   if (!existsSync(location)) return { isNew: true };
-  const { isNew, upgrade } = await inspect(location);
+  const { isNew, upgrade } = inspect(location);
   if (upgrade) await backUp(location, upgrade);
   return { isNew };
 }
 
 /** Accepts an existing database; returns whether it has no tables and which backup it needs, leaving no connection open. */
-async function inspect(location: string) {
-  const db = new DataSource({ type: 'sqljs', location, autoSave: false });
-  await db.initialize();
+function inspect(location: string) {
+  // Opening normally lets SQLite recover an interrupted write before anything copies the file.
+  const db = new Database(location);
   try {
-    const tables = new Set<string>(
-      (
-        await db.query(
+    const tables = new Set(
+      db
+        .prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
         )
-      ).map((row: any) => row.name),
+        .pluck()
+        .all() as string[],
     );
     let upgrade = '';
     if (tables.has('job') && !tables.has('workspace_settings')) {
-      const columns = await db.query('PRAGMA table_info(job)');
-      if (!columns.some((column: any) => column.name === 'workKind'))
+      const columns = db.pragma('table_info(job)') as { name: string }[];
+      if (!columns.some((column) => column.name === 'workKind'))
         upgrade = 'before-workflows';
     }
     // A failed first start can leave an empty file; that is still a new database.
     return { isNew: tables.size === 0, upgrade };
   } finally {
-    await db.destroy();
+    db.close();
   }
 }
 

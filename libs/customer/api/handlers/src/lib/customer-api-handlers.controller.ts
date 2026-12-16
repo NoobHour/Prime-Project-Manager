@@ -649,7 +649,7 @@ export class CustomerApiHandlersController {
         const repository = manager.getRepository(Comment);
         const row = await repository.save(repository.create({ body, customerSlug, jobSlug, authorId: req.user.id }));
         if (jobSlug) await manager.query('INSERT INTO work_event(jobSlug,actorId,kind,beforeValue,afterValue,messageId,createdAt) VALUES(?,?,?,?,?,?,?)', [jobSlug, req.user.id, 'message', '', '', row.id, new Date().toISOString()]);
-        return { success: true, data: { ...row, author: this.users.profile(req.user), jobName: jobSlug ? (await this.jobs.findOne({ jobSlug })).name : '' } };
+        return { success: true, data: { ...row, author: this.users.profile(req.user), jobName: jobSlug ? (await manager.getRepository(Job).findOneBy({ jobSlug })).name : '' } };
       },
     );
   }

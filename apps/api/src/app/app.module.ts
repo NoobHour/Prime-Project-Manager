@@ -3,6 +3,8 @@ import { WorkspaceWorkflows1792200000000 } from '@mgmt/shared/api/config/src/lib
 import { JobCalendar1790800000000 } from '@mgmt/shared/api/config/src/lib/migrations/job-calendar';
 import { JobDiscussionsFileTags1790900000000 } from '@mgmt/shared/api/config/src/lib/migrations/job-discussions-file-tags';
 import { Module } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { isolateTransactions } from '@mgmt/shared/api/config/src/lib/sqlite-transactions';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserApiHandlersModule } from '@mgmt/user/api/handlers';
 import { CustomerApiHandlersModule } from '@mgmt/customer/api/handlers';
@@ -17,7 +19,7 @@ import {
 } from '@mgmt/customer/api/shared';
 import {
   runtime,
-  persistDatabase,
+  configureDatabase,
 } from '@mgmt/shared/api/config/src/lib/runtime';
 import { prepareDatabase } from '@mgmt/shared/api/config/src/lib/prepare-database';
 // Schema initialization is permitted only for a new database, never for an existing one.
@@ -28,18 +30,19 @@ import { prepareDatabase } from '@mgmt/shared/api/config/src/lib/prepare-databas
       useFactory: async () => {
         const { isNew } = await prepareDatabase(runtime.database);
         return {
-          type: 'sqljs' as const,
-          location: runtime.database,
-          autoSave: true,
+          type: 'better-sqlite3' as const,
+          database: runtime.database,
+          prepareDatabase: configureDatabase,
           migrations: [PlanningFields1790700000000, JobCalendar1790800000000, JobDiscussionsFileTags1790900000000, WorkspaceWorkflows1792200000000],
           migrationsRun: true,
-          autoSaveCallback: persistDatabase,
           entities: [User, Customer, Job, Calendar, Comment, FileSys, Upload],
           synchronize: isNew,
           // A failed migration cannot succeed on retry; report it at once.
           retryAttempts: 0,
         };
       },
+      /** Accepts connection options; returns a data source whose transactions exclude other requests. */
+      dataSourceFactory: async (options) => isolateTransactions(new DataSource(options)),
     }),
     UserApiHandlersModule,
     CustomerApiHandlersModule,
