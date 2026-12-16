@@ -124,7 +124,7 @@ Normal data defaults to `%LOCALAPPDATA%\PrimeMgmtOriginal` on Windows and `~/Pri
 
 The data directory contains `prime.sqlite` (including uploaded file bytes) and `session-key` (the private authentication signing key). It can also hold `prime.sqlite-journal` while a write is in progress or after a crash, and automatic pre-upgrade copies in `.ppm-workflow-backups`. Never commit or share this directory.
 
-**Back up or restore:** stop the server, copy the entire data directory, then restart. A journal left by a crash is part of the database: copy it with the database and never delete it by itself. To restore, stop the server and copy the backup into an **empty** directory, because a journal left over from different data can corrupt a restored database. Keep a backup before upgrading: upgrades are one-way, and older versions cannot use an upgraded database. See [upgrade and restore](docs/WORKSPACE-WORKFLOWS.md#upgrade-and-restore). Automatic schema creation applies only to a new database.
+**Back up or restore:** stop the server, copy the entire data directory, then restart. A journal left by a crash is part of the database: copy it with the database and never delete it by itself. To restore, stop the server and copy the backup into an **empty** directory, because a journal left over from different data can corrupt a restored database. Keep a backup before upgrading: upgrades are one-way, and older versions cannot use an upgraded database. See [upgrade and restore](docs/WORKSPACE-WORKFLOWS.md#upgrade-and-restore). An upgrade refuses, without changing data, if records have broken relationships; see [repair broken relationships](docs/WORKSPACE-WORKFLOWS.md#repair-broken-relationships). Automatic schema creation applies only to a new database.
 
 ## Troubleshooting
 
@@ -172,7 +172,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and [SECURITY
 
 PPM supports **one server process per data directory**. The Node launcher binds to loopback by default; Docker publishes its port on loopback at the host. Local Docker operation is tested. Internet hosting and your particular reverse-proxy configuration still require deployment-specific validation.
 
-SQLite writes changed pages in place and keeps attachment bytes in their own table. Database operations run one at a time inside the server process. It suits small teams; it is not a multi-server or large attachment-storage architecture. Current limits are 10 MB per file, 2 MB per avatar, 500 MB of stored files and 50 files / 50 MB per ZIP. Those ceilings are not performance guarantees.
+SQLite writes changed pages in place, enforces relationships with foreign keys and keeps attachment bytes in their own table. Database operations run one at a time inside the server process. It suits small teams; it is not a multi-server or large attachment-storage architecture. Current limits are 10 MB per file, 2 MB per avatar, 500 MB of stored files and 50 files / 50 MB per ZIP. Those ceilings are not performance guarantees.
 
 Messages refresh every five seconds while the visible tab shows the latest history. Discussions are chronological boards; notifications, mentions and threaded replies are not implemented. Drafts are kept in page memory, not across a browser restart. File tags are metadata labels. Calendar appointments are edited through the form. Email password recovery is not implemented.
 

@@ -21,7 +21,7 @@
   },
   {
     "path": "CONTRIBUTING.md",
-    "sha256": "ba8be20413114769658fa33fc7efaf15caba00e6e5edbe666317aab9d5aea175"
+    "sha256": "409408efaa97fbe46241ff63e009a20e8d1003af119d8777e0db98749f28434b"
   },
   {
     "path": "Dockerfile",
@@ -169,7 +169,7 @@
   },
   {
     "path": "docs/DOCKER.md",
-    "sha256": "5670e5127370d114aab3776f7f1e27e370bb5616d84f0c82eb1a3db627a11d75"
+    "sha256": "5da778ec244c04e89e6086a38614f1c47795232b399c70d61bdcb52baeb37cbc"
   },
   {
     "path": "docs/PORTFOLIO-DEMO.md",
@@ -181,11 +181,11 @@
   },
   {
     "path": "docs/PUBLIC-README.md",
-    "sha256": "df4e9a139aad6b04be26e0a742b348e39862eaeb5d83d99c716f419683f650c5"
+    "sha256": "8eb0de03007b2e70c00ce77e404e92e3e6589f3048314748f7296f2c38263295"
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "6a06522d458fcd64c3d792aacc4838dcc715aec8073da46ec19b2f1e305b2613"
+    "sha256": "d5b9f555e3ad2c3ca2ff283c14a4e913d9fd07c72abf64303c8a1ae5bd006b3a"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -1169,7 +1169,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "df4e9a139aad6b04be26e0a742b348e39862eaeb5d83d99c716f419683f650c5"
+    "sha256": "8eb0de03007b2e70c00ce77e404e92e3e6589f3048314748f7296f2c38263295"
   },
   {
     "path": ".gitignore",
