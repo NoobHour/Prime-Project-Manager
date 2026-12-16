@@ -1,13 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  openSync,
-  fsyncSync,
-  closeSync,
-  renameSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { randomBytes } from 'node:crypto';
@@ -58,15 +49,9 @@ export const runtime = {
   setupCode: randomBytes(24).toString('hex'),
   database: join(dataDirectory, 'prime.sqlite'),
 };
-/** Accepts the exported SQLite bytes; flushes a temporary file before atomically replacing the database. */
-export function persistDatabase(bytes: Uint8Array) {
-  const temporary = runtime.database + '.tmp';
-  const handle = openSync(temporary, 'w', 0o600);
-  try {
-    writeFileSync(handle, bytes);
-    fsyncSync(handle);
-  } finally {
-    closeSync(handle);
-  }
-  renameSync(temporary, runtime.database);
+/** Accepts the native connection; makes commits durable while keeping the stopped database a single copyable file. */
+export function configureDatabase(db: { pragma(source: string): unknown }) {
+  // WAL would leave committed data in a second file, breaking the documented backup, restore and audit procedures.
+  db.pragma('journal_mode = DELETE');
+  db.pragma('synchronous = FULL');
 }

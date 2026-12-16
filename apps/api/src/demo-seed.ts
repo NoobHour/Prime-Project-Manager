@@ -220,8 +220,8 @@ async function seed() {
           await comments.repository.save(comments.repository.create({ customerSlug: customer.slug, jobSlug: job.jobSlug, authorId: accounts[n].id, body: n === 0 ? '<p>Job scope and access confirmed. Keep progress updates on this board.</p>' : '<p>Materials checked. Add photos tagged <strong>progress</strong> after the next visit.</p>' }));
       if (i < 3) {
         const image = illustration();
-        await files.repository.save(
-          files.repository.create({
+        await files.repository.manager.transaction((manager) =>
+          files.store(manager, {
             customerSlug: customer.slug,
             authorId: accounts[0].id,
             name: 'site-illustration.png',
@@ -230,15 +230,14 @@ async function seed() {
             fileType: 'image/png',
             fileSize: String(image.length),
             category: 'photo',
-            content: image,
             currentDir: '',
-          }),
+          }, image),
         );
         const document = Buffer.from(
           'DEMO PROJECT BRIEF\nFictional customer and project.\nScope: prepare site, complete work, inspect, hand over.\n',
         );
-        await files.repository.save(
-          files.repository.create({
+        await files.repository.manager.transaction((manager) =>
+          files.store(manager, {
             customerSlug: customer.slug,
             authorId: accounts[0].id,
             name: 'project-brief.txt',
@@ -247,9 +246,8 @@ async function seed() {
             fileType: 'application/octet-stream',
             fileSize: String(document.length),
             category: 'document',
-            content: document,
             currentDir: '',
-          }),
+          }, document),
         );
       }
     }

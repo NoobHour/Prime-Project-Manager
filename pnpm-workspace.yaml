@@ -1,7 +1,21 @@
 # The Angular build uses esbuild's verified platform binary; telemetry and optional native rebuilds stay disabled.
 allowBuilds:
+  # better-sqlite3 ships prebuilt binaries inside its lockfile-verified package.
+  better-sqlite3: false
   '@parcel/watcher': false
   '@scarf/scarf': false
   esbuild: true
   lmdb: false
   msgpackr-extract: false
+# Angular 21's build tools pin or cap these below their patched releases.
+# Development tools only; none is in the production install. Remove once Angular's own ranges include the fixes.
+# tar is deliberately absent: tar 8 breaks pacote's extraction. See SECURITY.md.
+overrides:
+  '@angular/build>semver': ^7.8.6
+  '@angular/cli>semver': ^7.8.6
+  'beasties>css-what': ^8.1.0
+  'css-select>css-what': ^8.1.0
+  'cacache>glob': ^14.0.6
+  '@npmcli/package-json>glob': ^14.0.6
+  'ignore-walk>minimatch': ^11.0.8
+  '@tufjs/models>minimatch': ^11.0.8

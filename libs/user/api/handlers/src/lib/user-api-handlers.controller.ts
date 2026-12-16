@@ -130,8 +130,11 @@ export class UserApiHandlersController {
       throw new ForbiddenException('You cannot disable yourself.');
     if (typeof data.active !== 'boolean')
       throw new ForbiddenException('Active must be a boolean.');
-    await this.users.repository.update({ id }, { active: data.active });
-    await this.users.repository.increment({ id }, 'sessionVersion', 1);
+    // One statement, so an account is never disabled with its sessions still valid.
+    await this.users.repository.update(
+      { id },
+      { active: data.active, sessionVersion: () => 'sessionVersion + 1' },
+    );
     return { success: true };
   }
 }

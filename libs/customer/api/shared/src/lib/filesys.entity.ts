@@ -15,5 +15,4 @@ export class FileSys extends BaseEntity {
   @Column({ default: '' }) authorId: string;
   @Column({ default: '' }) category: string;
   @Column({ type: 'simple-json', default: '[]' }) tags: string[];
-  @Column({ type: 'blob', select: false, nullable: true }) content: Buffer;
 }

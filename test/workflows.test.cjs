@@ -63,6 +63,26 @@ async function json(response, status = 200) {
   assert.equal(response.status, status, await response.clone().text());
   return response.json();
 }
+/** Accepts requests; writes them to one socket at once and returns their response statuses in order. */
+function pipelined(requests) {
+  return new Promise((resolve, reject) => {
+    const text = requests.map(({ method, url, body }, index) => {
+      const content = body ? JSON.stringify(body) : '';
+      return [
+        `${method} /api${url} HTTP/1.1`,
+        'Host: localhost:39617', 'Origin: ' + origin, 'Cookie: ' + cookie, 'X-CSRF-Token: ' + token,
+        ...(body ? ['Content-Type: application/json', 'Content-Length: ' + Buffer.byteLength(content)] : []),
+        ...(index === requests.length - 1 ? ['Connection: close'] : []),
+        '', content,
+      ].join('\r\n');
+    }).join('');
+    const socket = require('node:net').connect(39617, 'localhost', () => socket.write(text));
+    let received = '';
+    socket.on('data', (data) => (received += data));
+    socket.on('error', reject);
+    socket.on('close', () => resolve([...received.matchAll(/HTTP\/1\.1 (\d{3})/g)].map((match) => Number(match[1]))));
+  });
+}
 /** Accepts a Host value; returns the readiness status using a raw request that preserves that header. */
 function readinessStatus(host) {
   return new Promise((resolve, reject) => {
@@ -938,6 +958,63 @@ test('PPM application workflows', async (t) => {
     cookie = previousCookie; token = previousToken;
     await json(await request('PUT', '/staff/' + reviewer.id, { active: false }));
     await json(await request('GET', '/updates', null, { Cookie: reviewerCookie, 'X-CSRF-Token': reviewerToken }), 401);
+  });
+  await t.test('values SQL could coerce are rejected before reaching a query', async () => {
+    for (const version of [true, '1', [], {}, 1.5, null]) {
+      await json(await request('PUT', '/workspace', { timezone: 'UTC', terminology: 'jobs', version }), 409);
+      await json(await request('PUT', '/templates/service', { name: 'Service visit', body: '', priority: 'normal', checklist: [], dueOffset: 1, version }), 409);
+    }
+    const start = '2027-01-01T10:00:00Z', end = '2027-01-01T11:00:00Z';
+    for (const jobSlug of [{ type: 'raw' }, ['a', 'b'], true]) {
+      await json(await request('POST', `/customers/${customer.slug}/calendar`, { subject: 'Visit', start, end, jobSlug }), 400);
+      await json(await request('POST', `/customers/${customer.slug}/comments`, { body: 'Message', jobSlug }), 400);
+    }
+  });
+  await t.test('a write updates the database in place instead of replacing the whole file', async () => {
+    const database = path.join(directory, 'prime.sqlite');
+    const before = fs.statSync(database, { bigint: true }).ino;
+    await json(await request('POST', '/customers', { name: 'In-place write' }), 201);
+    assert.equal(fs.statSync(database, { bigint: true }).ino, before);
+  });
+  await t.test('a new workspace enforces every foreign key', () => {
+    const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'), { readonly: true });
+    try {
+      assert.equal(db.prepare("SELECT count(*) FROM (SELECT DISTINCT m.name,f.id FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table')").pluck().get(), 22);
+      assert.deepEqual(db.pragma('foreign_key_check'), []);
+      assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE name='IDX_calendar_range'").get(), 'Migrations must run after the tables exist');
+    } finally { db.close(); }
+  });
+  await t.test('history omits generated key columns', async () => {
+    const created = (await json(await request('POST', '/jobs', { customerSlug: customer.slug, job: { name: 'History shape' } }), 201)).data;
+    const history = (await json(await request('GET', `/jobs/${created.jobSlug}/history`))).listData;
+    assert.ok(history.length, 'Expected a recorded event');
+    assert.deepEqual(Object.keys(history[0]), ['sequence', 'jobSlug', 'actorId', 'kind', 'beforeValue', 'afterValue', 'messageId', 'recipientId', 'createdAt', 'actor']);
+  });
+  await t.test('deleting a file removes its bytes with its metadata', async () => {
+    const created = (await json(await request('POST', `/customers/${customer.slug}/files`, upload(Buffer.from('bytes to remove'), 'remove.txt')), 201)).data;
+    const stored = () => {
+      const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'), { readonly: true });
+      try { return db.prepare('SELECT count(*) FROM file_content WHERE fileId=?').pluck().get(created.id); }
+      finally { db.close(); }
+    };
+    assert.equal(stored(), 1);
+    await json(await request('DELETE', '/files/' + created.id));
+    assert.equal(stored(), 0);
+  });
+  await t.test('pipelined deletes cannot be rolled back by a failing transaction', async () => {
+    for (const count of [1, 3, 8]) for (const place of ['before', 'after', 'mixed']) {
+      const deletes = [];
+      for (let i = 0; i < count; i++) {
+        const row = (await json(await request('POST', `/customers/${customer.slug}/comments`, { body: 'Delete me' }), 201)).data;
+        deletes.push({ id: row.id, method: 'DELETE', url: `/customers/${customer.slug}/comments/${row.id}` });
+      }
+      const failing = { method: 'POST', url: '/jobs', body: { customerSlug: 'missing', job: { name: 'Rolled back' } } };
+      const requests = place === 'before' ? [failing, ...deletes] : place === 'after' ? [...deletes, failing] : deletes.flatMap((item) => [failing, item]);
+      const statuses = await pipelined(requests);
+      assert.deepEqual(statuses, requests.map((item) => (item === failing ? 404 : 200)));
+      for (const { id } of deletes)
+        assert.equal((await json(await request('GET', `/customers/${customer.slug}/comments?id=${id}`))).total, 0, 'An acknowledged delete was rolled back');
+    }
   });
   await t.test('logout revokes old authentication cookies', async () => {
     await json(await request('POST', '/users/logout', {}), 201);
