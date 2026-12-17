@@ -135,10 +135,16 @@ export class EditorComponent implements OnInit {
       const result = await firstValueFrom(
         this.http.get<any>('/api/customers/' + this.custSlug),
       );
+      const saved = JSON.parse(this.savedForm);
       this.tcustomer = result.detailData;
+      // Advancing the version past someone else's edit would let the next save silently undo it.
+      if (Object.keys(saved).some((key) => key !== 'version' && saved[key] !== result.detailData[key])) {
+        this.error = 'Someone else changed this customer. The avatar was saved; copy your edits, then reload before saving.';
+        return;
+      }
       this.form.patchValue({ version: result.detailData.version });
       // Uploading an avatar advances only the baseline version, preserving dirty contact fields.
-      this.savedForm = JSON.stringify({ ...JSON.parse(this.savedForm), version: result.detailData.version });
+      this.savedForm = JSON.stringify({ ...saved, version: result.detailData.version });
     } catch (e) {
       this.error = e.error?.message || 'Could not upload avatar.';
     } finally {

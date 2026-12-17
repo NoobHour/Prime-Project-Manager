@@ -345,7 +345,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.component.ts",
-    "sha256": "020788180d4dd209ad848f71d2a68f9c54cfbf9b1131fcc166442f764d1e71fa"
+    "sha256": "8685658e0382e34dab3862bfe231eb159cb57b0a88a844765bc9fff6dd208593"
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.module.ts",
@@ -397,7 +397,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.ts",
-    "sha256": "2718df3d4603c98e2fb4d6a93caf19642c3c4668ce58007003355e51f76897a6"
+    "sha256": "641d620dd85c661a296b2486cecf644ce88a3f7b80eba3401b5d4358dfeaa872"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.module.ts",
@@ -1089,7 +1089,7 @@
   },
   {
     "path": "test/frontend-behavior.test.cjs",
-    "sha256": "1dd3ba13211156c7e4e7a3edf6fe5aa288a1e9c274b0ceb70450f1661523c03c"
+    "sha256": "a0cbbcff821bf99b792b81f4a57b1f4689f03c58094bdb9717efc06674dbecdb"
   },
   {
     "path": "test/lifecycle.test.cjs",

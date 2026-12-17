@@ -67,6 +67,7 @@ function component(relative) {
       document: { hidden: false },
       confirm: () => false,
       crypto: require('node:crypto').webcrypto,
+      FormData,
     },
     { filename },
   );
@@ -635,4 +636,41 @@ test('customer search ignores stale responses and recovers after a failed page',
   assert.equal(list.offset, 25);
   assert.equal(list.loading, false);
   assert.equal(calls[1].search, 'newer');
+});
+
+/** Accepts no input; verifies an avatar upload advances the version only when nobody else changed the edited fields. */
+test('an avatar upload never carries a stale customer form over another edit', async () => {
+  const { EditorComponent } = component('editor/editor.component.ts');
+  for (const [changed, expected] of [[{}, 3], [{ phone: 'Their edit' }, 1]]) {
+    let server;
+    const editor = new EditorComponent({ group }, {
+      /** Accepts a customer URL; returns the current stored customer. */
+      get(url) { return of(url.includes('/jobs') ? { listData: [], total: 0 } : { detailData: { ...server } }); },
+      /** Accepts an avatar; returns success after another person's edit and the avatar's version increase. */
+      post() { server = { ...server, ...changed, version: 3 }; return of({}); },
+    }, { snapshot: { params: { slug: 'customer' } } }, {});
+    server = { ...editor.form.value, name: 'Customer', version: 1 };
+    await editor.ngOnInit();
+    editor.form.value.address = 'My unsaved edit';
+    await editor.uploadAvatar({ target: { files: [new Blob(['avatar'])], value: '' } });
+    assert.equal(editor.form.value.version, expected);
+    assert.equal(editor.form.value.address, 'My unsaved edit');
+    assert.equal(editor.dirty, true);
+    assert.equal(!!editor.error, expected === 1);
+  }
+});
+
+/** Accepts no input; verifies stage filters leave archived customers to the Archived filter. */
+test('lead and completed customer lists exclude archived customers', async () => {
+  const { CustomerListComponent } = component('components/customer-list/customer-list.component.ts');
+  for (const status of ['lead', 'complete']) {
+    let params;
+    const list = new CustomerListComponent({
+      /** Accepts query options; records them and returns an empty page. */
+      get(_url, options) { params = options.params; return of({ listData: [], total: 0 }); },
+    });
+    list.status = status;
+    await list.load();
+    assert.equal(params.isArchived, false);
+  }
 });
