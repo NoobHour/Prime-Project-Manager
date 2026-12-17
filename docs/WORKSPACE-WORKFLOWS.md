@@ -29,6 +29,8 @@ Each job and customer has exactly one `lane`, which SQLite checks against a look
 | Job | `planned`, `active`, `complete`, `archived` | Archived is a lane. Restoring returns the job to Planned. |
 | Customer | `lead`, `active`, `complete` | Archived is separate. Restoring keeps the customer's stage. |
 
+Archive a customer who has stopped using the company; there is no separate Inactive stage. Archived customers leave the Current and stage lists, search, the new-job picker, open jobs and the schedule, and cannot take new jobs. `GET /api/customers?lane=` therefore returns only current customers unless `isArchived=true` is also sent.
+
 Archive and restore require the current version. Archiving a customer hides its jobs from active views while preserving their statuses; restore the customer before restoring a job beneath it. The global Archived view distinguishes these cases. An edit that omits `lane` keeps the stored one.
 
 The API rejects the fields that lanes replaced: `isActive`, `isComplete` and `isArchived` on jobs, and `isLead`, `isActive`, `isComplete` and `level` on customers. A page left open across the upgrade must be reloaded before it can save. Change a customer's archive state with `DELETE /api/customers/:slug` or `POST /api/customers/:slug/restore`, each sending `version`, rather than through an edit.
@@ -59,6 +61,8 @@ The status upgrade converts clear rows as follows:
 | Customer marked lead, with or without active | Lead |
 | Customer marked completed, with or without active | Completed |
 | Any other customer, including one with Active unticked | Active |
+
+An unticked Active is not treated as a customer who left: it was also the default whenever a request sent no value. Archive those who did leave. To review the unticked ones, run `SELECT slug,name FROM customer WHERE isActive=0 AND isLead=0 AND isComplete=0 AND isArchived=0` on a copy from before the upgrade, such as the automatic backup.
 
 The last three job rows are what commits `9d56fe3` and `66bd464` stored in normal use: their lane is correct and the extra flags are leftovers. Any other job is a conflict.
 

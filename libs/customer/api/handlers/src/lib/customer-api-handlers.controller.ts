@@ -181,6 +181,8 @@ export class CustomerApiHandlersController {
       if (!customerLanes.includes(query.lane))
         throw new BadRequestException('Invalid status filter.');
       where.lane = query.lane;
+      // A customer who left is archived but keeps a stage, so a stage lists only current customers unless asked otherwise.
+      where.isArchived ??= false;
     }
     if (query.search || query.q)
       where.name = Like(

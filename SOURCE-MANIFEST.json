@@ -185,7 +185,7 @@
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "c18dacf593052143c2a335c44bb3317e105e95c8138bde803056bff262bfadca"
+    "sha256": "93fca332931026c0425852112cf239d1de439f4e15dc23ac8225a8dc09bb1bc8"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -201,7 +201,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "f59a104b90bfdecf032bea6dda42427b539e67685b156ac35be4860da0114c08"
+    "sha256": "230e7cf0dc0decf82f86e2402f3ce4bcf4d348715bddb47c32c3b302e98c94fb"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
@@ -1129,7 +1129,7 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "16270256e1a09e5f2efd1387d4faf7524106a9702e34eafa57e07032a9e09cf4"
+    "sha256": "f955dca225bc8d4189618c89caa4c89ec49e00f2de44442af104b39faa965026"
   },
   {
     "path": "test/workspace-rules.test.cjs",

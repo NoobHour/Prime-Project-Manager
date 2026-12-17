@@ -1027,6 +1027,8 @@ test('PPM application workflows', async (t) => {
     assert.equal(await listed('lane=lead&isArchived=false'), 1);
     await json(await request('DELETE', '/customers/' + lead.slug, { version: lead.version }));
     assert.equal(await listed('lane=lead&isArchived=false'), 0);
+    assert.equal(await listed('lane=lead'), 0, 'A stage lists current customers, never ones who left');
+    assert.equal(await listed('lane=lead&isArchived=true'), 1);
     assert.equal(await listed('isArchived=true'), 1);
     lead = (await json(await request('PUT', '/customers/' + lead.slug, { name: 'Stage example renamed', version: lead.version + 1 }))).data;
     assert.equal(lead.lane, 'lead');
