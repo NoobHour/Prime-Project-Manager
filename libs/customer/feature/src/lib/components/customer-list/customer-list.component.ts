@@ -45,8 +45,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     const params: any = { limit: 25, offset, search: this.search };
     if (this.status === 'current') params.isArchived = false;
     else if (this.status === 'archived') params.isArchived = true;
-    else if (this.status === 'lead') Object.assign(params, { isLead: true, isArchived: false });
-    else if (this.status === 'complete') Object.assign(params, { isComplete: true, isArchived: false });
+    else if (this.status === 'lead' || this.status === 'complete') Object.assign(params, { lane: this.status, isArchived: false });
     try {
       const r: any = await firstValueFrom(
         this.http.get('/api/customers', { params }),

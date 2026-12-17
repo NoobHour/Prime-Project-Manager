@@ -4,7 +4,7 @@
   <div class="container page">
     <div class="prime-naked-card">
       <h2 style="text-align: center">
-        {{ form.value.isLead ? 'Potential Customer' : 'Customer' }}
+        {{ form.value.lane === 'lead' ? 'Potential Customer' : 'Customer' }}
       </h2>
       <p *ngIf="error" role="alert">{{ error }}</p>
       <p *ngIf="notice" role="status">{{ notice }}</p>
@@ -50,21 +50,12 @@
                 formControlName="body"
               ></textarea>
             </label>
-            <label class="d-block"
-              ><input type="checkbox" formControlName="isLead" /> Is
-              Lead?</label
-            >
-            <label class="d-block"
-              ><input type="checkbox" formControlName="isActive" />
-              Active</label
-            >
-            <label class="d-block"
-              ><input type="checkbox" formControlName="isComplete" />
-              Completed</label
-            >
-            <label class="d-block"
-              ><input type="checkbox" formControlName="isArchived" /> Archived
-              (clear to restore)</label
+            <label class="form-group d-block"
+              >Stage<select class="form-control" formControlName="lane">
+                <option value="lead">Lead</option>
+                <option value="active">Active</option>
+                <option value="complete">Completed</option>
+              </select></label
             >
             <button
               class="btn btn-primary"
@@ -73,6 +64,12 @@
             >
               Save
             </button>
+            <ng-container *ngIf="tcustomer">
+              <button *ngIf="tcustomer.isArchived; else archiveCustomer" class="btn btn-outline-primary ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(false)">Restore customer</button>
+              <ng-template #archiveCustomer><button class="btn btn-outline-danger ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(true)">Archive customer</button></ng-template>
+              <p *ngIf="tcustomer.isArchived" class="mt-2">Archived. Restoring keeps this customer's stage.</p>
+              <p *ngIf="dirty" class="mt-2">Save your changes before archiving or restoring.</p>
+            </ng-container>
           </form>
         </div>
         <div class="p-col-12 p-md-4 p-md-offset-1">

@@ -20,13 +20,11 @@
     <span class="customer-status">{{
       customer?.isArchived
         ? 'Archived'
-        : customer?.isComplete
+        : customer?.lane === 'complete'
           ? 'Completed'
-          : customer?.isLead
+          : customer?.lane === 'lead'
             ? 'Lead'
-            : customer?.isActive
-              ? 'Active customer'
-              : 'Inactive'
+            : 'Active customer'
     }}</span>
   </a>
 </div>

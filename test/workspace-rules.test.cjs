@@ -6,19 +6,24 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
-const { jobLifecycle, storedLane } = require('../dist/api/libs/customer/api/handlers/src/lib/job-lifecycle');
+const { jobLane, customerLane } = require('../dist/api/libs/customer/api/handlers/src/lib/lifecycle');
 const time = require('../dist/api/libs/shared/common/src/lib/workspace-time');
 const { prepareDatabase } = require('../dist/api/libs/shared/api/config/src/lib/prepare-database');
 const { WorkspaceWorkflows1792200000000 } = require('../dist/api/libs/shared/api/config/src/lib/migrations/workspace-workflows');
 
-/** Accepts no input; verifies contradictory payloads and historical states require deliberate reconciliation. */
-test('one lifecycle derives flags and refuses ambiguous historical states', () => {
-  assert.deepEqual(jobLifecycle({ lane: 'complete' }), { lane: 'complete', isActive: false, isComplete: true, isArchived: false });
-  assert.throws(() => jobLifecycle({ lane: 'planned', isActive: true }));
-  assert.throws(() => jobLifecycle({ lane: 'active', isComplete: 'false' }));
-  assert.throws(() => storedLane({ lane: 'complete', isActive: true, isComplete: true }));
-  assert.equal(storedLane({ lane: '', isComplete: true }), 'complete');
-  assert.equal(jobLifecycle({ lane: 'planned' }, { lane: 'bad', isComplete: true }).lane, 'planned');
+/** Accepts no input; verifies one validated lane per record, retained on edits and never set through retired flags. */
+test('one lane is the only status and retired fields are refused', () => {
+  assert.equal(jobLane({}), 'planned');
+  assert.equal(jobLane({}, { lane: 'complete' }), 'complete');
+  assert.equal(jobLane({ lane: 'archived' }, { lane: 'active' }), 'archived');
+  for (const data of [{ lane: '' }, { lane: 'lead' }, { isActive: true }, { isComplete: false }, { isArchived: false }])
+    assert.throws(() => jobLane(data), JSON.stringify(data));
+  assert.equal(customerLane({}), 'active');
+  assert.equal(customerLane({}, { lane: 'lead', isArchived: true }), 'lead');
+  assert.equal(customerLane({ lane: 'complete', isArchived: true }, { lane: 'lead', isArchived: true }), 'complete');
+  for (const data of [{ lane: '' }, { lane: 'archived' }, { isLead: false }, { isActive: true }, { isComplete: true }, { level: '' }, { isArchived: true }])
+    assert.throws(() => customerLane(data), JSON.stringify(data));
+  assert.throws(() => customerLane({ isArchived: false }, { lane: 'lead', isArchived: true }));
 });
 
 /** Accepts no input; upgrades a disk fixture, verifies the full backup, then opens a restored copy with its original schema. */

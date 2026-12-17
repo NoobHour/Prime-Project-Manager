@@ -66,6 +66,11 @@ function inspect(location: string) {
       if (!(db.pragma('foreign_key_list(job)') as unknown[]).length)
         upgrade = 'before-foreign-keys';
     }
+    if (!upgrade && tables.has('job')) {
+      const columns = db.pragma('table_info(job)') as { name: string }[];
+      if (columns.some((column) => column.name === 'isActive'))
+        upgrade = 'before-lifecycle';
+    }
     // A failed first start can leave an empty file; that is still a new database.
     return { isNew: tables.size === 0, upgrade };
   } finally {

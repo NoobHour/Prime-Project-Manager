@@ -45,11 +45,11 @@
   },
   {
     "path": "apps/api/src/app/app.module.ts",
-    "sha256": "bbfb06deb3bd6f272e6cdfe771bc1b392d35c3e22c5cbdbefd8db70968528592"
+    "sha256": "ecd8e1bf3df50ded45f1972221a6ef86c7cc6c9d8b455cb41112ca2b99b2a2f5"
   },
   {
     "path": "apps/api/src/demo-seed.ts",
-    "sha256": "715408e51a16c928b3e9f39aff8020d4c862f00ed1fbbc3b8f47d75a0c74aae0"
+    "sha256": "5fece4d15a52587a3ee22b25d0cbcb7fd024f0127201302c48dbce9d7c9a2363"
   },
   {
     "path": "apps/api/src/main.ts",
@@ -193,7 +193,7 @@
   },
   {
     "path": "libs/customer/api-interfaces/src/lib/customer-api-interfaces.ts",
-    "sha256": "755b177617f83210ce6f497166c72e3f6c1ead2f470491154d8580cc9ec19318"
+    "sha256": "66d86e8db53259aaaa310433249fc6bcadead5c4fa4b5fd8912a36b92191e22c"
   },
   {
     "path": "libs/customer/api/handlers/src/index.ts",
@@ -201,15 +201,15 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "96b96f9301a80e2840ed5c0dda61b285f07c0db07c0f09934a99ef720cbf7404"
+    "sha256": "c93d86e27c5dd4b2169fb35355e6bce5cae7af505b0786e5a0d08c6c90c2d95d"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
     "sha256": "0a0b465b7367a57efb0a5eff89f4edf6eca75e14a69817c0c13a5bd2ee4ce462"
   },
   {
-    "path": "libs/customer/api/handlers/src/lib/job-lifecycle.ts",
-    "sha256": "25567d2bceeb82204424e89c89c3a54fc3689daf1c421b69595223cc73def932"
+    "path": "libs/customer/api/handlers/src/lib/lifecycle.ts",
+    "sha256": "cafe389b33c8f5c61633a7fda04e442eeac72875bcad3d55810a9a1a3396fc30"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/work-tools.controller.ts",
@@ -221,7 +221,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/workspace.service.ts",
-    "sha256": "738e4b61cf9c8fb140a2170ace69152f4c4a35388356468d30d36700607afd35"
+    "sha256": "48d9c82df4fc96f1e88698854d85cb72027c2481d70e829aa0cfe442dd5e3f50"
   },
   {
     "path": "libs/customer/api/shared/src/index.ts",
@@ -249,7 +249,7 @@
   },
   {
     "path": "libs/customer/api/shared/src/lib/customer.entity.ts",
-    "sha256": "beb0c82b3de2939742b40f8180c6ef21fd450c556d075c42818e7b64e021ce09"
+    "sha256": "5a5300ed4713786b6c67f8a5a53555db243433678b59f5389ad2fe97a2d33cdc"
   },
   {
     "path": "libs/customer/api/shared/src/lib/customer.service.ts",
@@ -269,7 +269,7 @@
   },
   {
     "path": "libs/customer/api/shared/src/lib/job.entity.ts",
-    "sha256": "7aeca2fd440c4917619248fb95877bd000e66812994d59688cbbe7d974d5b590"
+    "sha256": "dbd5933524e819ee4858a8b02262d38220b8582f2329e72ad2135d7d02609ab8"
   },
   {
     "path": "libs/customer/api/shared/src/lib/job.service.ts",
@@ -321,7 +321,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-item/customer-item.component.html",
-    "sha256": "349443bb3be5c1e6b04ae9ee4b6519be4bcfc70b75bd020abec58418a847bfc3"
+    "sha256": "7b4630ecf6637f38e246b3124d69a8340bec85746d01b1021ff8043aa3210244"
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-item/customer-item.component.scss",
@@ -345,7 +345,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.component.ts",
-    "sha256": "8685658e0382e34dab3862bfe231eb159cb57b0a88a844765bc9fff6dd208593"
+    "sha256": "7c057e8e9073e42f2f9d8ab28b8d95c0c5f5abb77cf98b85ac692b60cc9129a7"
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.module.ts",
@@ -389,7 +389,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.html",
-    "sha256": "e40a1c7e09ce706bb7f2e961d91fcdf811f8ca97347d1e43b94d4e0b8beff459"
+    "sha256": "2f93bbda990a5cc76aa56fe85420c1e90e3a5df74bc841f7cf212e4267e367f6"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.scss",
@@ -397,7 +397,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.ts",
-    "sha256": "641d620dd85c661a296b2486cecf644ce88a3f7b80eba3401b5d4358dfeaa872"
+    "sha256": "a69ffed8837104e69318b419b1ada7e133875c15e963300b4a129d3faecf6a34"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.module.ts",
@@ -421,11 +421,11 @@
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.html",
-    "sha256": "301abd1d73f94a9acecc7acc9df36700e9b3733603fad912843e30525ddb6757"
+    "sha256": "840b44aa19d50b8defedef02572c1c3f2688012712ba9aa89ad5622c12acffdf"
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.module.ts",
-    "sha256": "08f5b0ffbd93d85d129da6a796d10b3dbe6b20f22b2aae90511eb3ad408d6b98"
+    "sha256": "3e3d6be26bb5ead4af5a469b4f275a156c3216efa51b7703e3005122f222d7e2"
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.scss",
@@ -441,7 +441,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/job-view/job-view.component.ts",
-    "sha256": "417f580d5eac0b4ec8ccf521a23098c339a0432fb876e79c3046613c831d58fd"
+    "sha256": "a04ce28cd0fd9375e0a5eaca6076b33a7ec00a0b857c398ba703f44ec76f098a"
   },
   {
     "path": "libs/customer/feature/src/lib/job-view/job-view.module.ts",
@@ -497,7 +497,7 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/lifecycle-upgrade.ts",
-    "sha256": "092162dda7d93ab18a06e75c53656f8532000272f01d10ea5e5b07d482c5cea6"
+    "sha256": "c2eaa5c8b021a356fc7ff5829ed78ae9ae596038723ad041e0412abb50877d43"
   },
   {
     "path": "libs/shared/api/config/src/lib/migrations/file-content.ts",
@@ -516,6 +516,10 @@
     "sha256": "6175fed418e6a258549287301c60aee9fc2a7d2cef7c0726622ffbd8a1a5a1b2"
   },
   {
+    "path": "libs/shared/api/config/src/lib/migrations/lifecycle-lanes.ts",
+    "sha256": "04028c80aa04e5949e948fdfb8cda832ee6717e376ef3df716cc9579b58fdd08"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/migrations/planning-fields.ts",
     "sha256": "b685188abcda7c9cf5fdec7bf64d4e6acc1ab3f9ef3134ebe46aa79c9ab55092"
   },
@@ -525,11 +529,11 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/prepare-database.ts",
-    "sha256": "1456523e2e948c2a2ce970127c7bec90094600998ab56052add85ba2836b7a14"
+    "sha256": "41540eb3563a86dcad199f3b9f1ccaa3026437cd0e1f19fdc0a3bf8ba1257db4"
   },
   {
     "path": "libs/shared/api/config/src/lib/relationships.ts",
-    "sha256": "166db34e01972e2332dfedee4ef1f16e68f9ff5219997adede963b7200ea9ea0"
+    "sha256": "8f2eba348b44d564bcced09de4df8bea230cb120540a5bf4da1e49f78aa609c3"
   },
   {
     "path": "libs/shared/api/config/src/lib/runtime.ts",
@@ -1089,11 +1093,11 @@
   },
   {
     "path": "test/frontend-behavior.test.cjs",
-    "sha256": "a0cbbcff821bf99b792b81f4a57b1f4689f03c58094bdb9717efc06674dbecdb"
+    "sha256": "2ee6f4ebc50d6182d14cde3390ef0bcbef9b940b599c8875f37d1e2014c7cc3c"
   },
   {
     "path": "test/lifecycle.test.cjs",
-    "sha256": "2837a306b585069759618089be02058a377b27177e64bafa2b2c8de876dd1afb"
+    "sha256": "f39d7e05ec2f9919887e1f79da70a17a96cf67c8058d7ec4488af772ef9b4376"
   },
   {
     "path": "test/migrations.test.cjs",
@@ -1117,7 +1121,7 @@
   },
   {
     "path": "test/sandbox.test.cjs",
-    "sha256": "2c82760c8d83e32deeec4aeeb36d7869d0f4a588bf47295665991b66a966f367"
+    "sha256": "ab39f332939722446e6dce021fedbce3e208e33d9d8a979362740cd5ed857c4d"
   },
   {
     "path": "test/transactions.test.cjs",
@@ -1125,15 +1129,15 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "bad84ac6e11cefce7a260332a1af3b21f5d4126b2b3d73a7eb9159c6f6332970"
+    "sha256": "d2269850c8e407a9dbad8dcc0dc2e9a2d92a8827367ddd5a1f0587acc8a730c1"
   },
   {
     "path": "test/workspace-rules.test.cjs",
-    "sha256": "645fca995bd91981f14926dd6d5d25e7c0809cfafad8a1e222d4a2138e74787c"
+    "sha256": "b7ad05da110f77b85da63e48633e6219d6693cada99ff722f26d249c37a163a3"
   },
   {
     "path": "tools/audit-workflows.cjs",
-    "sha256": "d7f3901aefa3c6815cac17ed68f0bdccde9d0e1d1fae4cb71091efad60b331f3"
+    "sha256": "fff5c61061a4d2fbeb6821b4a715a55a38cf599f43714ba458b40fe06e626a01"
   },
   {
     "path": "tools/build.cjs",

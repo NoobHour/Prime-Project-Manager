@@ -191,7 +191,7 @@ test('PPM application workflows', async (t) => {
         await json(
           await request('POST', '/customers', {
             name: 'Review Customer',
-            isActive: true,
+            lane: 'active',
             body: '<p>Scope</p><script>alert(1)</script>',
           }),
           201,
@@ -236,7 +236,6 @@ test('PPM application workflows', async (t) => {
           await request('PUT', '/customers/jobs/' + job.jobSlug, {
             ...job,
             lane: 'active',
-            isActive: true,
             body: 'Replace shingles',
           }),
         )
@@ -250,8 +249,6 @@ test('PPM application workflows', async (t) => {
           await request('PUT', '/customers/jobs/' + job.jobSlug, {
             ...job,
             lane: 'complete',
-            isActive: false,
-            isComplete: true,
           }),
         )
       ).data;
@@ -670,15 +667,19 @@ test('PPM application workflows', async (t) => {
       customer = (
         await json(await request('GET', '/customers/' + customer.slug))
       ).detailData;
+      await json(await request('PUT', '/customers/' + customer.slug, { ...customer, isArchived: false }), 400);
+      await json(await request('POST', `/customers/${customer.slug}/restore`, { version: current.version }), 409);
       customer = (
         await json(
-          await request('PUT', '/customers/' + customer.slug, {
-            ...customer,
-            isArchived: false,
-            isActive: true,
+          await request('POST', `/customers/${customer.slug}/restore`, {
+            version: customer.version,
           }),
+          201,
         )
       ).data;
+      assert.equal(customer.isArchived, false);
+      assert.equal(customer.lane, current.lane);
+      await json(await request('POST', `/customers/${customer.slug}/restore`, { version: customer.version }), 409);
     },
   );
   await t.test(
@@ -790,8 +791,6 @@ test('PPM application workflows', async (t) => {
             priority,
             dueDate,
             lane,
-            isActive: lane === 'active',
-            isComplete: lane === 'complete',
           }),
         );
       }
@@ -828,7 +827,6 @@ test('PPM application workflows', async (t) => {
     const fields = { name: 'Dedicated workflow job', body: '<p>Scope <script>bad()</script></p>', lane: 'active', assigneeId: admin.id, priority: 'high', dueDate: '2026-11-10', taskList: [{ id: 'step', title: 'Inspect site', done: false }] };
     const existing = (await json(await request('POST', '/jobs', { customerSlug: customer.slug, job: fields }), 201)).data;
     assert.equal(existing.customerSlug, customer.slug);
-    assert.equal(existing.isActive, true);
     assert.equal(existing.lane, 'active');
     assert.equal(existing.assigneeId, admin.id);
     assert.equal(existing.priority, 'high');
@@ -840,8 +838,8 @@ test('PPM application workflows', async (t) => {
     assert.equal(owner.name, 'Created with job');
     assert.equal(owner.email, 'new@example.test');
     assert.equal(owner.authorId, admin.id);
-    assert.equal(owner.isActive, true);
-    assert.equal(both.isActive, false);
+    assert.equal(owner.lane, 'active');
+    assert.equal(both.lane, 'planned');
     const count = (await json(await request('GET', '/customers'))).total;
     await json(await request('POST', '/jobs', { customer: { name: 'Must not persist' }, job: { ...fields, dueDate: 'invalid' } }), 400);
     await json(await request('POST', '/jobs', { customer: { name: 'Must not persist', email: 'invalid' }, job: fields }), 400);
@@ -861,7 +859,7 @@ test('PPM application workflows', async (t) => {
     assert.deepEqual(work.labels, ['office']);
     assert.equal((await json(await request('GET', '/customers'))).total, customersBefore);
     await json(await request('POST', '/jobs', { workKind: 'internal', customerSlug: customer.slug, job: { name: 'Ambiguous' } }), 400);
-    await json(await request('PUT', '/customers/jobs/' + work.jobSlug, { ...work, lane: 'active', isActive: false }), 400);
+    await json(await request('PUT', '/customers/jobs/' + work.jobSlug, { ...work, lane: 'active', isActive: true }), 400);
     const note = (await json(await request('POST', `/jobs/${work.jobSlug}/comments`, { body: '<p>Floor plan review</p>' }), 201)).data;
     assert.equal(note.jobSlug, work.jobSlug);
     const visit = (await json(await request('POST', `/jobs/${work.jobSlug}/calendar`, { subject: 'Move weekend', start: '2026-11-06T00:00:00Z', end: '2026-11-10T00:00:00Z' }), 201)).data;
@@ -890,9 +888,7 @@ test('PPM application workflows', async (t) => {
     await json(await request('GET', '/schedule?from=2026-01-01T00:00:00Z&to=2027-01-01T00:00:00Z'), 400);
     const previous = work.version;
     work = (await json(await request('DELETE', '/customers/jobs/' + work.jobSlug, { version: work.version }))).data;
-    assert.equal(work.isArchived, true);
-    assert.equal(work.isActive, false);
-    assert.equal(work.isComplete, false);
+    assert.equal(work.lane, 'archived');
     await json(await request('POST', `/jobs/${work.jobSlug}/restore`, { version: previous }), 409);
     assert.ok((await json(await request('GET', '/jobs?archived=true'))).listData.some((row) => row.jobSlug === work.jobSlug));
     work = (await json(await request('POST', `/jobs/${work.jobSlug}/restore`, { version: work.version }), 201)).data;
@@ -901,7 +897,7 @@ test('PPM application workflows', async (t) => {
   });
   /** Accepts no input; checks explicit parent archival, preserved job status and blocked restoration beneath an archived customer. */
   await t.test('archived customer jobs are globally discoverable and require parent restoration', async () => {
-    const parent = (await json(await request('POST', '/customers', { name: 'Archive example', isActive: true }), 201)).data;
+    const parent = (await json(await request('POST', '/customers', { name: 'Archive example' }), 201)).data;
     let work = (await json(await request('POST', '/jobs', { customerSlug: parent.slug, job: { name: 'Keep original state', lane: 'active' } }), 201)).data;
     await json(await request('DELETE', `/customers/${parent.slug}`, { version: parent.version - 1 }), 409);
     await json(await request('DELETE', `/customers/${parent.slug}`, { version: parent.version }));
@@ -979,7 +975,7 @@ test('PPM application workflows', async (t) => {
   await t.test('a new workspace enforces every foreign key', () => {
     const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'), { readonly: true });
     try {
-      assert.equal(db.prepare("SELECT count(*) FROM (SELECT DISTINCT m.name,f.id FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table')").pluck().get(), 22);
+      assert.equal(db.prepare("SELECT count(*) FROM (SELECT DISTINCT m.name,f.id FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table')").pluck().get(), 24);
       assert.deepEqual(db.pragma('foreign_key_check'), []);
       assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE name='IDX_calendar_range'").get(), 'Migrations must run after the tables exist');
     } finally { db.close(); }
@@ -1015,6 +1011,27 @@ test('PPM application workflows', async (t) => {
       for (const { id } of deletes)
         assert.equal((await json(await request('GET', `/customers/${customer.slug}/comments?id=${id}`))).total, 0, 'An acknowledged delete was rolled back');
     }
+  });
+  await t.test('a customer keeps one stage through edits, archive and restore', async () => {
+    let lead = (await json(await request('POST', '/customers', { name: 'Stage example', lane: 'lead' }), 201)).data;
+    const listed = async (query) => (await json(await request('GET', '/customers?search=Stage example&' + query))).total;
+    for (const field of ['isLead', 'isActive', 'isComplete', 'level']) {
+      await json(await request('PUT', '/customers/' + lead.slug, { ...lead, [field]: false }), 400);
+      await json(await request('GET', `/customers?${field}=true`), 400);
+    }
+    await json(await request('POST', '/customers', { name: 'Born archived', isArchived: true }), 400);
+    await json(await request('PUT', '/customers/' + lead.slug, { ...lead, lane: 'archived' }), 400);
+    await json(await request('GET', '/customers?lane=archived'), 400);
+    assert.equal(await listed('lane=lead&isArchived=false'), 1);
+    await json(await request('DELETE', '/customers/' + lead.slug, { version: lead.version }));
+    assert.equal(await listed('lane=lead&isArchived=false'), 0);
+    assert.equal(await listed('isArchived=true'), 1);
+    lead = (await json(await request('PUT', '/customers/' + lead.slug, { name: 'Stage example renamed', version: lead.version + 1 }))).data;
+    assert.equal(lead.lane, 'lead');
+    assert.equal(lead.isArchived, true);
+    lead = (await json(await request('POST', `/customers/${lead.slug}/restore`, { version: lead.version }), 201)).data;
+    assert.equal(lead.lane, 'lead');
+    assert.equal(lead.isArchived, false);
   });
   await t.test('records without an author stay readable and editable', async () => {
     let owner = (await json(await request('POST', '/customers', { name: 'No author' }), 201)).data;

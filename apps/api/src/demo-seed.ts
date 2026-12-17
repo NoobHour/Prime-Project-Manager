@@ -137,9 +137,7 @@ async function seed() {
           address: `${100 + i * 10} Example Lane, Sample City`,
           body: '<p>Fictional project for testing customer records, scheduling and collaboration.</p>',
           authorId: accounts[i % 3].id,
-          isLead: i > 5,
-          isActive: i < 5,
-          isComplete: i === 5,
+          lane: i > 5 ? 'lead' : i === 5 ? 'complete' : 'active',
           jobList: [],
           calendar: [],
           cstmrFilesShortL: [],
@@ -165,8 +163,6 @@ async function seed() {
             dueDate: when(i + j - 2).slice(0, 10),
             priority: ['normal', 'high', 'urgent', 'low'][i % 4],
             lane,
-            isActive: lane === 'active',
-            isComplete: completed,
             taskList: [
               {
                 id: randomUUID(),

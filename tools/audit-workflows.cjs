@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const initSql = require('sql.js');
 // Node strips this module's types, so the audit runs before a build with the same rules as the migration.
 const { violationQueries } = require('../libs/shared/api/config/src/lib/relationships.ts');
-const { conflictQueries } = require('../libs/shared/api/config/src/lib/lifecycle-upgrade.ts');
+const { conflictQueries, laneReferences } = require('../libs/shared/api/config/src/lib/lifecycle-upgrade.ts');
 
 /** Accepts a database filename; returns a read-only report of lifecycle conflicts and every broken relationship. */
 async function audit(filename) {
@@ -23,7 +23,7 @@ async function audit(filename) {
       for (const [id, deleted, ...stored] of found?.values || [])
         conflicts.push({ table, id, rule, deleted: !!deleted, stored: Object.fromEntries(found.columns.slice(2).map((column, index) => [column, stored[index]])) });
     }
-    for (const { table, rule, sql } of violationQueries(schema))
+    for (const { table, rule, sql } of violationQueries(schema, laneReferences.filter((key) => schema.has(key.parent))))
       for (const [id] of db.exec(sql)[0]?.values || []) brokenRelationships.push({ table, id, rule });
     const active = schema.get('job')?.includes('deletedDate') ? ' WHERE deletedDate IS NULL' : '';
     const jobs = schema.has('job') ? db.exec('SELECT count(*) FROM job' + active)[0].values[0][0] : 0;

@@ -37,10 +37,7 @@ export class EditorComponent implements OnInit {
       address: [''],
       email: ['', Validators.email],
       body: [''],
-      isLead: [false],
-      isActive: [true],
-      isComplete: [false],
-      isArchived: [false],
+      lane: ['active'],
       version: [null],
     });
     this.savedForm = JSON.stringify(this.form.value);
@@ -93,6 +90,24 @@ export class EditorComponent implements OnInit {
       await this.router.navigate(['/customer', this.custSlug]);
     } catch (e) {
       this.error = e.error?.message || 'Could not save customer.';
+    } finally {
+      this.busy = false;
+    }
+  }
+  /** Accepts the wanted archive state; archives or restores the saved customer, leaving its stage and contact details unchanged. */
+  async setArchived(archived: boolean) {
+    if (this.busy || this.dirty || !this.tcustomer) return;
+    if (archived && !confirm('Archive this customer? Their jobs leave active views but keep their original status and history.')) return;
+    this.busy = true;
+    this.error = this.notice = '';
+    const url = '/api/customers/' + this.custSlug;
+    const body = { version: this.form.value.version };
+    try {
+      await firstValueFrom(archived ? this.http.delete(url, { body }) : this.http.post(url + '/restore', body));
+      await this.loadCustomer();
+      if (!this.error) this.notice = archived ? 'Customer archived.' : 'Customer restored.';
+    } catch (e) {
+      this.error = e.error?.message || 'Could not change whether this customer is archived.';
     } finally {
       this.busy = false;
     }

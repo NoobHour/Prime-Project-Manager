@@ -50,6 +50,9 @@ export const lifecycles: Lifecycle[] = [
   },
 ];
 
+// Kept out of relationships.ts, which the older foreign key migration enforces before these lookup tables exist.
+export const laneReferences = lifecycles.map(({ table, lookup }) => ({ table, columns: ['lane'], parent: lookup, key: ['name'] }));
+
 /** Accepts SQL with braced columns, its table and that table's columns; returns SQL treating absent or NULL values as unset. */
 export function bind(sql: string, table: string, columns: string[]) {
   return sql.replace(/\{(\w+)\}/g, (_, column: string) => {

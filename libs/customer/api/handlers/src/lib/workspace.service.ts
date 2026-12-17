@@ -5,7 +5,7 @@ import { date, paging, recordVersion, text } from '@mgmt/shared/api/validations/
 import { validTimezone, wallTime } from '@mgmt/shared/common/src/lib/workspace-time';
 
 // All authenticated staff share this workspace. These predicates also exclude invalid legacy parent relationships.
-export const visibleJob = `j.deletedDate IS NULL AND j.isArchived=0 AND ((j.workKind='internal' AND j.customerSlug='') OR (j.workKind='customer' AND c.slug=j.customerSlug AND c.deletedDate IS NULL AND c.isArchived=0))`;
+export const visibleJob = `j.deletedDate IS NULL AND j.lane<>'archived' AND ((j.workKind='internal' AND j.customerSlug='') OR (j.workKind='customer' AND c.slug=j.customerSlug AND c.deletedDate IS NULL AND c.isArchived=0))`;
 
 @Injectable()
 export class WorkspaceService {
@@ -48,11 +48,11 @@ export class WorkspaceService {
     if (jobSlug && (!job || job.customerSlug !== customerSlug)) throw new BadRequestException('Job does not belong to this customer.');
     if (!customerSlug) {
       if (!job || job.workKind !== 'internal') throw new BadRequestException('Choose a valid customer or internal project.');
-      return { customerSlug: '', jobSlug, archived: job.isArchived };
+      return { customerSlug: '', jobSlug, archived: job.lane === 'archived' };
     }
     const customer = await this.customers.findOne({ slug: customerSlug });
     if (!customer || (job && job.workKind !== 'customer')) throw new NotFoundException('Customer not found.');
-    return { customerSlug, jobSlug, archived: customer.isArchived || !!job?.isArchived };
+    return { customerSlug, jobSlug, archived: customer.isArchived || job?.lane === 'archived' };
   }
   /** Accepts a job identity; resolves its stored relationship for job-first resource endpoints. */
   async jobScope(jobSlug: string) {
@@ -76,7 +76,7 @@ export class WorkspaceService {
       WHERE a.deletedDate IS NULL AND a.start<? AND a.end>? AND ((a.jobSlug='' AND c.slug IS NOT NULL AND c.isArchived=0 AND c.deletedDate IS NULL) OR (a.jobSlug<>'' AND j.customerSlug=a.customerSlug AND ${visibleJob}))
       UNION ALL
       SELECT 'deadline',j.jobSlug,j.name,j.dueDate,j.dueDate,1,j.jobSlug,j.customerSlug,j.name,COALESCE(c.name,'Internal project')
-      FROM job j LEFT JOIN customer c ON c.slug=j.customerSlug WHERE ${visibleJob} AND j.isComplete=0 AND j.dueDate>=? AND j.dueDate<?
+      FROM job j LEFT JOIN customer c ON c.slug=j.customerSlug WHERE ${visibleJob} AND j.lane<>'complete' AND j.dueDate>=? AND j.dueDate<?
     ) WHERE (?='' OR customerSlug=?) AND (?='' OR jobSlug=?) AND (?='' OR type=?)`;
     const values = [to, from, startDay, endDay, customer, customer, job, job, query.type || '', query.type || ''];
     const manager = this.jobs.repository.manager;
