@@ -53,11 +53,14 @@ The status upgrade converts clear rows as follows:
 | Stored before | Lane after |
 | --- | --- |
 | Job with at most one flag, and a lane that is blank or agrees with it | That flag's lane, or Planned without one |
+| Planned job with only its Active flag set | Planned |
+| Completed job with Active also set | Completed |
+| Archived job with Active, Completed or both also set | Archived |
 | Customer marked lead, with or without active | Lead |
 | Customer marked completed, with or without active | Completed |
 | Any other customer, including one with Active unticked | Active |
 
-Any other job is a conflict. Expect them in workspaces used on the first two releases (`9d56fe3` and `66bd464`): creating, editing or archiving a job there could leave flags that disagree with its lane.
+The last three job rows are what commits `9d56fe3` and `66bd464` stored in normal use: their lane is correct and the extra flags are leftovers. Any other job is a conflict.
 
 ## Upgrade and restore
 

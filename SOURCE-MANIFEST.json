@@ -185,7 +185,7 @@
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "5722d3aa3ca4b8164cc447f10ed7d2be41e70ed65cd4045031db54ded3511760"
+    "sha256": "c18dacf593052143c2a335c44bb3317e105e95c8138bde803056bff262bfadca"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -497,7 +497,7 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/lifecycle-upgrade.ts",
-    "sha256": "c2eaa5c8b021a356fc7ff5829ed78ae9ae596038723ad041e0412abb50877d43"
+    "sha256": "2c1d4cc87092c5f54b4c51076455d4c10d4dae5b087f27a2a2513958a0e1980b"
   },
   {
     "path": "libs/shared/api/config/src/lib/migrations/file-content.ts",
@@ -1097,7 +1097,7 @@
   },
   {
     "path": "test/lifecycle.test.cjs",
-    "sha256": "f39d7e05ec2f9919887e1f79da70a17a96cf67c8058d7ec4488af772ef9b4376"
+    "sha256": "6eca0660e764547143c3a33bef1fd1dcdd6e8afb234b830f921c756e2ba71d60"
   },
   {
     "path": "test/migrations.test.cjs",

@@ -16,7 +16,12 @@ type Lifecycle = {
   conflicts: { rule: string; sql: string }[];
 };
 
-const jobStage = "CASE WHEN {isArchived} THEN 'archived' WHEN {isComplete} THEN 'complete' WHEN {isActive} THEN 'active' ELSE 'planned' END";
+const flaggedStage = "CASE WHEN {isArchived} THEN 'archived' WHEN {isComplete} THEN 'complete' WHEN {isActive} THEN 'active' ELSE 'planned' END";
+// Commit 9d56fe3 set isActive on every new job to mean it was live, and lane to its Planned column.
+const createdPlanned = "({lane}='planned' AND {isActive}=1 AND {isComplete}=0 AND {isArchived}=0)";
+const jobStage = `CASE WHEN ${createdPlanned} THEN 'planned' ELSE ${flaggedStage} END`;
+// A lane equal to its highest flag is clear: old checkboxes and Archive left lower flags set. A blank lane needs a lone flag or none.
+const clearJob = `(${createdPlanned} OR {lane}=${flaggedStage} OR ({lane}='' AND {isActive}+{isComplete}+{isArchived}<=1))`;
 
 export const lifecycles: Lifecycle[] = [
   {
@@ -29,7 +34,7 @@ export const lifecycles: Lifecycle[] = [
     stage: jobStage,
     conflicts: [
       { rule: 'status flag is not true or false', sql: '{isActive} NOT IN (0,1) OR {isComplete} NOT IN (0,1) OR {isArchived} NOT IN (0,1)' },
-      { rule: 'statuses disagree', sql: `{isActive}+{isComplete}+{isArchived}>1 OR ({lane}<>'' AND {lane}<>${jobStage})` },
+      { rule: 'statuses disagree', sql: `NOT ${clearJob}` },
     ],
   },
   {

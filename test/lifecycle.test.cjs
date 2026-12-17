@@ -43,12 +43,21 @@ function location() {
 }
 
 // Written out, rather than imported, so the test states the upgrade's rules independently.
+// As lane and active/complete/archived flags: what commits 9d56fe3 and 66bd464 stored in normal use.
+const leftovers = {
+  'planned:100': 'created',
+  'complete:110': 'completed with Active still ticked',
+  'archived:101': 'archived with Active still ticked',
+  'archived:011': 'archived after completion',
+  'archived:111': 'archived with both still ticked',
+};
 const jobs = [];
 for (const lane of ['', 'planned', 'active', 'complete', 'archived', 'unknown'])
   for (const isActive of [0, 1]) for (const isComplete of [0, 1]) for (const isArchived of [0, 1]) {
     const implied = isArchived ? 'archived' : isComplete ? 'complete' : isActive ? 'active' : 'planned';
+    const leftover = leftovers[`${lane}:${isActive}${isComplete}${isArchived}`];
     const clear = isActive + isComplete + isArchived <= 1 && (lane === '' || lane === implied);
-    jobs.push({ id: `job-${jobs.length}`, lane, isActive, isComplete, isArchived, deleted: jobs.length % 2, expected: clear ? implied : null });
+    jobs.push({ id: `job-${jobs.length}`, lane, isActive, isComplete, isArchived, deleted: jobs.length % 2, expected: leftover ? lane : clear ? implied : null });
   }
 const customers = [];
 for (const isLead of [0, 1]) for (const isActive of [0, 1]) for (const isComplete of [0, 1]) for (const isArchived of [0, 1]) for (const deleted of [0, 1]) {
@@ -106,6 +115,7 @@ async function released(release) {
     for (const row of jobs.filter((item) => item.expected))
       job.run(row.id, row.id, row.lane, row.isActive, row.isComplete, row.isArchived, row.deleted ? '2026-01-01' : null);
     job.run('blank-active', 'blank-active', '', 1, 0, 0, null);
+    job.run('old-created', 'old-created', 'planned', 1, 0, 0, null);
     db.exec(`INSERT INTO comment(id,customerSlug,jobSlug,body,version) VALUES('note','parent','blank-active','Kept',2);
       INSERT INTO calendar(id,calendarSlug,customerSlug,jobSlug,version) VALUES('visit','visit','parent','blank-active',4);
       INSERT INTO filesys(id,customerSlug,jobSlug,version) VALUES('file','parent','blank-active',5)`);
@@ -277,6 +287,13 @@ test('the application upgrades an old database and reports one status everywhere
     assert.equal(job.lane, 'active');
     assert.equal(job.taskList[0].done, true);
     assert.equal((await call('GET', '/jobs/blank-active/history')).total, 0, 'An edit must not record a status change');
+    // Before the upgrade this job rejected checklist edits from the board because of its leftover Active flag.
+    const old = (await call('GET', '/customers/jobs/old-created')).detailData;
+    assert.equal(old.lane, 'planned');
+    const edited = (await call('PUT', '/customers/jobs/old-created', { ...old, taskList: old.taskList.map((task) => ({ ...task, done: true })) })).data;
+    assert.equal(edited.lane, 'planned');
+    assert.equal(edited.taskList[0].done, true);
+    assert.equal((await call('GET', '/jobs/old-created/history')).total, 0);
     assert.ok(fs.readdirSync(path.join(path.dirname(file), '.ppm-workflow-backups'))[0].startsWith('before-lifecycle-'));
   } finally { await server.stop(); }
 });
