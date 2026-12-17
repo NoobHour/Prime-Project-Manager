@@ -20,27 +20,71 @@ Project labels use the same lowercase normalization as file tags, in a separate 
 
 **Updates** shows new assignments and messages/status/owner/deadline changes on followed jobs. Repeated changes are grouped, your own actions are omitted, and marking a job read advances only that job through the displayed event. History is recorded for new writes after upgrade; historical activity is not fabricated. Delivery is in-app only.
 
-## Archive and legacy status
+## Status and archive
 
-The canonical lanes are `planned`, `active`, `complete` and `archived`. Writes derive compatibility flags from the lane and reject contradictory supplied flags. Archive and restore require the current version. Restoring a directly archived job puts it in Planned. Customer archival hides its jobs from active views while preserving their original statuses; restore the parent before restoring a job beneath it. The global Archived view distinguishes these cases.
+Each job and customer has exactly one `lane`, which SQLite checks against a lookup table.
 
-The migration does not silently reconcile legacy disagreements. Inspect a stopped workspace copy before upgrade:
+| Record | Lanes | Archiving |
+| --- | --- | --- |
+| Job | `planned`, `active`, `complete`, `archived` | Archived is a lane. Restoring returns the job to Planned. |
+| Customer | `lead`, `active`, `complete` | Archived is separate. Restoring keeps the customer's stage. |
+
+Archive and restore require the current version. Archiving a customer hides its jobs from active views while preserving their statuses; restore the customer before restoring a job beneath it. The global Archived view distinguishes these cases. An edit that omits `lane` keeps the stored one.
+
+The API rejects the fields that lanes replaced: `isActive`, `isComplete` and `isArchived` on jobs, and `isLead`, `isActive`, `isComplete` and `level` on customers. A page left open across the upgrade must be reloaded before it can save. Change a customer's archive state with `DELETE /api/customers/:slug` or `POST /api/customers/:slug/restore`, each sending `version`, rather than through an edit.
+
+## Audit before upgrading
+
+Inspect a stopped workspace copy before upgrade:
 
 ```sh
 node tools/audit-workflows.cjs /path/to/data/prime.sqlite
 ```
 
-The command reads a detached database copy, prints JSON, and never saves it. It refuses a database with a leftover journal, whose file alone may contain unfinished writes; start and cleanly stop the matching application version on a copy first. Exit status 0 means no findings, 2 means review is needed, and 1 means inspection failed. Keep the report private because it contains record identifiers. A missing lane is inferred only when flags are unambiguous: archived, complete, active, or planned when none are set. Multiple true flags, an unknown lane, or disagreement between lane and flags require an explicit status choice with the current version. Broken customer relationships remain customer work and require data review; they are never reclassified as internal projects. `brokenRelationships` lists every row, including soft-deleted ones, as `{table, id, rule}`. The foreign key upgrade refuses to run while that list has entries; lifecycle `conflicts` alone do not block it.
+The command reads a detached database copy, prints JSON, and never saves it. It refuses a database with a leftover journal, whose file alone may contain unfinished writes; start and cleanly stop the matching application version on a copy first. Exit status 0 means no findings, 2 means review is needed, and 1 means inspection failed. Keep the report private because it contains record identifiers.
+
+Both lists include soft-deleted rows, and either one stops the upgrade:
+
+- `conflicts` lists statuses the upgrade will not guess between, as `{table, id, rule, deleted, stored}`. The `id` is the job or customer slug used in page addresses. See [repair conflicting statuses](#repair-conflicting-statuses).
+- `brokenRelationships` lists rows naming a missing or mismatched parent, as `{table, id, rule}`. Broken customer relationships remain customer work and require data review; they are never reclassified as internal projects. See [repair broken relationships](#repair-broken-relationships).
+
+The status upgrade converts clear rows as follows:
+
+| Stored before | Lane after |
+| --- | --- |
+| Job with at most one flag, and a lane that is blank or agrees with it | That flag's lane, or Planned without one |
+| Customer marked lead, with or without active | Lead |
+| Customer marked completed, with or without active | Completed |
+| Any other customer | Active |
 
 ## Upgrade and restore
 
 1. Stop the application and copy its **entire data directory** to a protected backup location. Include the database, session key and supporting files. Confirm the copy is readable before starting the upgrade.
 2. Run the status audit against a copy. Review findings before making any deliberate corrections.
-3. Build and start the updated application. Before opening a database that needs the workflow, file-content or foreign key upgrade, startup copies runtime data into `.ppm-workflow-backups/<upgrade>-<hash>` inside the data directory, where `<upgrade>` is `before-workflows`, `before-file-content` or `before-foreign-keys`. When several upgrades are needed, one copy is made, named for the earliest. The hash identifies the database contents, so retrying an upgrade reuses its backup. This works inside Docker's writable data mount; the reserved backup directory itself is excluded to avoid recursively copying older backups. Startup fails if that backup cannot be made. Use a dedicated data directory, never a filesystem root. Keep your separate offline backup as well. Allow free space of two to three times the database size for the copy and the temporary journal. The file-content upgrade moves attachment bytes to their own table, verifies each one and commits only if all succeed. The foreign key upgrade rebuilds the related tables, rewriting attachments once more, and commits only if every key checks out; large databases take longer to start that one time. Automatic backups are never deleted for you; remove old ones yourself once the upgraded data is verified.
+3. Build and start the updated application. Before opening a database that needs the workflow, file-content, foreign key or status upgrade, startup copies runtime data into `.ppm-workflow-backups/<upgrade>-<hash>` inside the data directory, where `<upgrade>` is `before-workflows`, `before-file-content`, `before-foreign-keys` or `before-lifecycle`. When several upgrades are needed, one copy is made, named for the earliest. The hash identifies the database contents, so retrying an upgrade reuses its backup. This works inside Docker's writable data mount; the reserved backup directory itself is excluded to avoid recursively copying older backups. Startup fails if that backup cannot be made. Use a dedicated data directory, never a filesystem root. Keep your separate offline backup as well. Allow free space of two to three times the database size for the copy and the temporary journal. The file-content upgrade moves attachment bytes to their own table, verifies each one and commits only if all succeed. The foreign key upgrade rebuilds the related tables, rewriting attachments once more, and commits only if every key checks out; large databases take longer to start that one time. The status upgrade adds each keyed lane, converts it and drops the fields it replaces. All pending upgrades commit together, so if one refuses, none of them apply. Automatic backups are never deleted for you; remove old ones yourself once the upgraded data is verified.
 4. Confirm the workspace timezone. Verify familiar customers/jobs, discussions and attachment downloads against the backup.
 5. To roll back, stop the application, preserve the migrated data separately, and restore the full pre-upgrade backup into an empty data directory with the matching previous application version. Do not run older binaries against a migrated database. Migration rollback intentionally refuses destructive schema removal.
 
 The automated upgrade fixture verifies IDs, versions, archived/ambiguous status, orphan boundaries, appointment timestamps, attachment bytes and repeat-safe template seeding. A separate disk fixture rehearses the directory backup and opens an independently restored copy. These checks do not replace a backup of your own workspace.
+
+## Repair conflicting statuses
+
+If statuses conflict, startup stops before changing the database and prints the tables and slugs. Because pending upgrades commit together, this also holds back an older database's foreign key upgrade.
+
+1. Keep the stopped original untouched and work on a copy of the whole data directory.
+2. Start the release before the status upgrade (commit `e6ae737`) on the copy. It applies any earlier upgrades and can still edit the old fields.
+3. Decide each row with someone who knows the records:
+
+| Rule | Usual repair |
+| --- | --- |
+| `statuses disagree` | Open the job, choose its status and save, even if that status is already selected. Beneath an archived customer, an archived job can only stay archived until the customer is restored. |
+| `both lead and completed` | Edit the customer and untick one. |
+| `unused lane or level has a value` | Copy the value into the customer's notes if it matters, stop the application, then store empty strings in both columns with a SQLite editor. |
+| `status flag is not true or false` | Stop the application, then store 0 or 1 with a SQLite editor. |
+
+Soft-deleted rows, and customers without an author (which that release cannot open), also need a SQLite editor. For a job, store the chosen lane and only its matching flag, with all three flags 0 for Planned.
+
+4. Stop the application and repeat the audit until `conflicts` is empty, then start the new version on the copy.
 
 ## Relationships
 
