@@ -146,7 +146,8 @@ export class CustomerApiHandlersController {
   }
   /** Accepts submitted version and current row; rejects stale edits. */
   private version(data: any, row: any) {
-    if (data.version !== row.version)
+    // Express leaves the body undefined when a request sends none.
+    if (data?.version !== row.version)
       throw new ConflictException('This record changed. Reload before saving.');
   }
   /** Accepts request and owned row; permits author or administrator removal. */

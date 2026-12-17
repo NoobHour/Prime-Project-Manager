@@ -55,7 +55,9 @@ The status upgrade converts clear rows as follows:
 | Job with at most one flag, and a lane that is blank or agrees with it | That flag's lane, or Planned without one |
 | Customer marked lead, with or without active | Lead |
 | Customer marked completed, with or without active | Completed |
-| Any other customer | Active |
+| Any other customer, including one with Active unticked | Active |
+
+Any other job is a conflict. Expect them in workspaces used on the first two releases (`9d56fe3` and `66bd464`): creating, editing or archiving a job there could leave flags that disagree with its lane.
 
 ## Upgrade and restore
 
@@ -77,12 +79,14 @@ If statuses conflict, startup stops before changing the database and prints the 
 
 | Rule | Usual repair |
 | --- | --- |
-| `statuses disagree` | Open the job, choose its status and save, even if that status is already selected. Beneath an archived customer, an archived job can only stay archived until the customer is restored. |
-| `both lead and completed` | Edit the customer and untick one. |
+| `statuses disagree` | Open `#/job/<id>` and choose **Edit job details**. Select the wanted status, add a space to the end of the title and save. The space is what enables Save when the wanted status is already shown, and it is not stored. Beneath an archived customer, an archived job can only stay archived until the customer is restored. |
+| `both lead and completed` | Open `#/editor/<id>`, untick one and save. |
 | `unused lane or level has a value` | Copy the value into the customer's notes if it matters, stop the application, then store empty strings in both columns with a SQLite editor. |
 | `status flag is not true or false` | Stop the application, then store 0 or 1 with a SQLite editor. |
 
-Soft-deleted rows, and customers without an author (which that release cannot open), also need a SQLite editor. For a job, store the chosen lane and only its matching flag, with all three flags 0 for Planned.
+One customer without an author stops that release's customer list loading, so use the addresses above. It also cannot open that customer or that customer's job pages. Repair such a job on the Job Board by choosing a different status other than Archived, then the wanted one.
+
+Use a SQLite editor on the stopped copy for soft-deleted rows, customers without an author, and their jobs that have no status selector on the board. For a job, store the chosen lane and only its matching flag, with all three flags 0 for Planned.
 
 4. Stop the application and repeat the audit until `conflicts` is empty, then start the new version on the copy.
 

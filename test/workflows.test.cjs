@@ -669,6 +669,8 @@ test('PPM application workflows', async (t) => {
       ).detailData;
       await json(await request('PUT', '/customers/' + customer.slug, { ...customer, isArchived: false }), 400);
       await json(await request('POST', `/customers/${customer.slug}/restore`, { version: current.version }), 409);
+      await json(await request('POST', `/customers/${customer.slug}/restore`), 409);
+      await json(await request('DELETE', `/customers/${customer.slug}`), 409);
       customer = (
         await json(
           await request('POST', `/customers/${customer.slug}/restore`, {

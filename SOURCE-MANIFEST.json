@@ -185,7 +185,7 @@
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "1bd9ea05fb6dc9321184bbb8e51517a155345e12417028d561a938be6607030b"
+    "sha256": "5722d3aa3ca4b8164cc447f10ed7d2be41e70ed65cd4045031db54ded3511760"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -201,7 +201,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "c93d86e27c5dd4b2169fb35355e6bce5cae7af505b0786e5a0d08c6c90c2d95d"
+    "sha256": "f59a104b90bfdecf032bea6dda42427b539e67685b156ac35be4860da0114c08"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
@@ -389,7 +389,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.html",
-    "sha256": "2f93bbda990a5cc76aa56fe85420c1e90e3a5df74bc841f7cf212e4267e367f6"
+    "sha256": "2b778e76ef57bf9b15f1e4c1e95c1ad1596598ad024ee8ef7c636d0fa885aff6"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.scss",
@@ -1093,7 +1093,7 @@
   },
   {
     "path": "test/frontend-behavior.test.cjs",
-    "sha256": "2ee6f4ebc50d6182d14cde3390ef0bcbef9b940b599c8875f37d1e2014c7cc3c"
+    "sha256": "65013cf94993647e45cd4898025f52876a607aeafa4731c5f3cb3783cd64a5e3"
   },
   {
     "path": "test/lifecycle.test.cjs",
@@ -1129,7 +1129,7 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "d2269850c8e407a9dbad8dcc0dc2e9a2d92a8827367ddd5a1f0587acc8a730c1"
+    "sha256": "16270256e1a09e5f2efd1387d4faf7524106a9702e34eafa57e07032a9e09cf4"
   },
   {
     "path": "test/workspace-rules.test.cjs",

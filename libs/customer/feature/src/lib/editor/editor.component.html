@@ -11,65 +11,68 @@
       <div class="p-grid p-jc-center">
         <div class="p-col-12 p-md-5">
           <form [formGroup]="form" (ngSubmit)="submit()">
-            <label class="form-group d-block"
-              >Name<input
-                class="form-control"
-                formControlName="name"
-                maxlength="200"
-            /></label>
-            <div *ngIf="custSlug">
-              <h5>Avatar</h5>
-              <img
-                *ngIf="tcustomer?.avatar"
-                [src]="tcustomer.avatar"
-                alt="Customer avatar"
-                style="max-width: 150px; max-height: 150px"
-              /><label class="d-block"
-                >Upload avatar<input
-                  type="file"
-                  accept="image/png,image/jpeg,image/gif,image/webp"
-                  (change)="uploadAvatar($event)"
+            <!-- A finished request reloads these values, so nothing may be typed while it runs. -->
+            <fieldset [disabled]="busy">
+              <label class="form-group d-block"
+                >Name<input
+                  class="form-control"
+                  formControlName="name"
+                  maxlength="200"
               /></label>
-            </div>
-            <label class="form-group d-block"
-              >Phone<input class="form-control" formControlName="phone"
-            /></label>
-            <label class="form-group d-block"
-              >Address<input class="form-control" formControlName="address"
-            /></label>
-            <label class="form-group d-block"
-              >Email<input
-                type="email"
-                class="form-control"
-                formControlName="email"
-            /></label>
-            <label class="form-group d-block"
-              >Customer Description<textarea
-                class="form-control"
-                rows="4"
-                formControlName="body"
-              ></textarea>
-            </label>
-            <label class="form-group d-block"
-              >Stage<select class="form-control" formControlName="lane">
-                <option value="lead">Lead</option>
-                <option value="active">Active</option>
-                <option value="complete">Completed</option>
-              </select></label
-            >
-            <button
-              class="btn btn-primary"
-              type="submit"
-              [disabled]="form.invalid || busy"
-            >
-              Save
-            </button>
-            <ng-container *ngIf="tcustomer">
-              <button *ngIf="tcustomer.isArchived; else archiveCustomer" class="btn btn-outline-primary ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(false)">Restore customer</button>
-              <ng-template #archiveCustomer><button class="btn btn-outline-danger ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(true)">Archive customer</button></ng-template>
-              <p *ngIf="tcustomer.isArchived" class="mt-2">Archived. Restoring keeps this customer's stage.</p>
-              <p *ngIf="dirty" class="mt-2">Save your changes before archiving or restoring.</p>
-            </ng-container>
+              <div *ngIf="custSlug">
+                <h5>Avatar</h5>
+                <img
+                  *ngIf="tcustomer?.avatar"
+                  [src]="tcustomer.avatar"
+                  alt="Customer avatar"
+                  style="max-width: 150px; max-height: 150px"
+                /><label class="d-block"
+                  >Upload avatar<input
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    (change)="uploadAvatar($event)"
+                /></label>
+              </div>
+              <label class="form-group d-block"
+                >Phone<input class="form-control" formControlName="phone"
+              /></label>
+              <label class="form-group d-block"
+                >Address<input class="form-control" formControlName="address"
+              /></label>
+              <label class="form-group d-block"
+                >Email<input
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+              /></label>
+              <label class="form-group d-block"
+                >Customer Description<textarea
+                  class="form-control"
+                  rows="4"
+                  formControlName="body"
+                ></textarea>
+              </label>
+              <label class="form-group d-block"
+                >Stage<select class="form-control" formControlName="lane">
+                  <option value="lead">Lead</option>
+                  <option value="active">Active</option>
+                  <option value="complete">Completed</option>
+                </select></label
+              >
+              <button
+                class="btn btn-primary"
+                type="submit"
+                [disabled]="form.invalid || busy"
+              >
+                Save
+              </button>
+              <ng-container *ngIf="tcustomer">
+                <button *ngIf="tcustomer.isArchived; else archiveCustomer" class="btn btn-outline-primary ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(false)">Restore customer</button>
+                <ng-template #archiveCustomer><button class="btn btn-outline-danger ml-2" type="button" [disabled]="busy || dirty" (click)="setArchived(true)">Archive customer</button></ng-template>
+                <p *ngIf="tcustomer.isArchived" class="mt-2">Archived. Restoring keeps this customer's stage.</p>
+                <p *ngIf="dirty" class="mt-2">Save your changes before archiving or restoring.</p>
+              </ng-container>
+            </fieldset>
           </form>
         </div>
         <div class="p-col-12 p-md-4 p-md-offset-1">

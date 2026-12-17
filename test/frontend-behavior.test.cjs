@@ -694,6 +694,17 @@ test('saving an untouched job never changes its status', async () => {
   }
 });
 
+/** Accepts no input; verifies nothing can be typed into the customer editor while a request will replace its values. */
+test('the customer editor locks every field while a save, archive or restore is pending', () => {
+  const template = fs.readFileSync(path.join(__dirname, '../libs/customer/feature/src/lib/editor/editor.component.html'), 'utf8');
+  const form = template.slice(template.indexOf('<form'), template.indexOf('</form>'));
+  const start = form.indexOf('<fieldset [disabled]="busy">');
+  const end = form.indexOf('</fieldset>');
+  assert.ok(start >= 0 && end > start);
+  for (const field of form.matchAll(/<(input|textarea|select|button)\b/g))
+    assert.ok(field.index > start && field.index < end, field[0]);
+});
+
 /** Accepts no input; verifies archive and restore are versioned actions that wait for unsaved edits. */
 test('customer archive and restore stay separate from editing the stage', async () => {
   const { EditorComponent } = component('editor/editor.component.ts');
