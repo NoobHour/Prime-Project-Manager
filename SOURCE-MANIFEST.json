@@ -496,6 +496,10 @@
     "sha256": "d44819dbc3717ded47081f725632201f1a9f984b8315420e40d87a7781cec33a"
   },
   {
+    "path": "libs/shared/api/config/src/lib/lifecycle-upgrade.ts",
+    "sha256": "092162dda7d93ab18a06e75c53656f8532000272f01d10ea5e5b07d482c5cea6"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/migrations/file-content.ts",
     "sha256": "76598bbdb4341114da45f6b9033fd31e6910d193c5f7ccc57c96af590a5d89fb"
   },
@@ -1088,6 +1092,10 @@
     "sha256": "1dd3ba13211156c7e4e7a3edf6fe5aa288a1e9c274b0ceb70450f1661523c03c"
   },
   {
+    "path": "test/lifecycle.test.cjs",
+    "sha256": "2837a306b585069759618089be02058a377b27177e64bafa2b2c8de876dd1afb"
+  },
+  {
     "path": "test/migrations.test.cjs",
     "sha256": "99eeb87ba3ea19a45a72171dced6dbfa7b74282a1cc565fb7fe0cd5fb55f2ab5"
   },
@@ -1125,7 +1133,7 @@
   },
   {
     "path": "tools/audit-workflows.cjs",
-    "sha256": "935b3c23675f247431d3f9012c01860dc63c50bb1d95a5cf95df6bc907987b41"
+    "sha256": "d7f3901aefa3c6815cac17ed68f0bdccde9d0e1d1fae4cb71091efad60b331f3"
   },
   {
     "path": "tools/build.cjs",
@@ -1149,7 +1157,7 @@
   },
   {
     "path": "tools/prepare-public.cjs",
-    "sha256": "71c839a373163df2bd438e9e4c441f76a8d71729e422337bb9c62ee56c7546a6"
+    "sha256": "7e74cb74438bc8dee42b22dc820ab376b16c8f492028b6cb1e8953e6cab25c34"
   },
   {
     "path": "tools/sandbox.cjs",

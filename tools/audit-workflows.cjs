@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const initSql = require('sql.js');
 // Node strips this module's types, so the audit runs before a build with the same rules as the migration.
 const { violationQueries } = require('../libs/shared/api/config/src/lib/relationships.ts');
+const { conflictQueries } = require('../libs/shared/api/config/src/lib/lifecycle-upgrade.ts');
 
 /** Accepts a database filename; returns a read-only report of lifecycle conflicts and every broken relationship. */
 async function audit(filename) {
@@ -12,21 +13,21 @@ async function audit(filename) {
   // sql.js reads a detached byte copy. This command never saves or changes the source database.
   const db = new SQL.Database(fs.readFileSync(filename));
   try {
-    const result = db.exec('SELECT jobSlug,lane,isActive,isComplete,isArchived FROM job WHERE deletedDate IS NULL')[0];
     const conflicts = [], brokenRelationships = [];
-    for (const values of result?.values || []) {
-      const row = Object.fromEntries(result.columns.map((key, index) => [key, values[index]]));
-      const count = [row.isActive, row.isComplete, row.isArchived].filter(Boolean).length;
-      const inferred = row.isArchived ? 'archived' : row.isComplete ? 'complete' : row.isActive ? 'active' : 'planned';
-      if (count > 1 || (row.lane && row.lane !== inferred)) conflicts.push({ jobSlug: row.jobSlug, lane: row.lane, flags: { active: row.isActive, complete: row.isComplete, archived: row.isArchived } });
-    }
     const schema = new Map();
     for (const [table] of db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0].values)
       schema.set(table, db.exec(`PRAGMA table_info("${table}")`)[0]?.values.map((row) => row[1]) || []);
-    // Soft-deleted rows count too: the database still holds their references.
+    // Soft-deleted rows count too: the upgrade must convert them, and they still hold references.
+    for (const { table, rule, sql } of conflictQueries(schema)) {
+      const found = db.exec(sql)[0];
+      for (const [id, deleted, ...stored] of found?.values || [])
+        conflicts.push({ table, id, rule, deleted: !!deleted, stored: Object.fromEntries(found.columns.slice(2).map((column, index) => [column, stored[index]])) });
+    }
     for (const { table, rule, sql } of violationQueries(schema))
       for (const [id] of db.exec(sql)[0]?.values || []) brokenRelationships.push({ table, id, rule });
-    return { jobs: result?.values.length || 0, conflicts, brokenRelationships };
+    const active = schema.get('job')?.includes('deletedDate') ? ' WHERE deletedDate IS NULL' : '';
+    const jobs = schema.has('job') ? db.exec('SELECT count(*) FROM job' + active)[0].values[0][0] : 0;
+    return { jobs, conflicts, brokenRelationships };
   } finally { db.close(); }
 }
 
