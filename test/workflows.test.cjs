@@ -1016,6 +1016,22 @@ test('PPM application workflows', async (t) => {
         assert.equal((await json(await request('GET', `/customers/${customer.slug}/comments?id=${id}`))).total, 0, 'An acknowledged delete was rolled back');
     }
   });
+  await t.test('records without an author stay readable and editable', async () => {
+    let owner = (await json(await request('POST', '/customers', { name: 'No author' }), 201)).data;
+    const note = (await json(await request('POST', `/customers/${owner.slug}/comments`, { body: 'Left without an author' }), 201)).data;
+    const db = new (require('better-sqlite3'))(path.join(directory, 'prime.sqlite'));
+    try {
+      db.prepare("UPDATE customer SET authorId='' WHERE slug=?").run(owner.slug);
+      db.prepare("UPDATE comment SET authorId='' WHERE id=?").run(note.id);
+    } finally { db.close(); }
+    assert.equal((await json(await request('GET', '/customers?search=No author'))).listData[0].author, null);
+    owner = (await json(await request('GET', '/customers/' + owner.slug))).detailData;
+    assert.equal(owner.author, null);
+    const [message] = (await json(await request('GET', `/customers/${owner.slug}/comments`))).listData;
+    assert.equal(message.author, null);
+    assert.equal(message.body, note.body);
+    assert.equal((await json(await request('PUT', '/customers/' + owner.slug, { ...owner, phone: '555-0142' }))).data.phone, '555-0142');
+  });
   await t.test('logout revokes old authentication cookies', async () => {
     await json(await request('POST', '/users/logout', {}), 201);
     await json(await request('GET', '/user'), 401);

@@ -201,7 +201,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "6095d3d50e59cfbf97609a9ab13ea5f4109060a3b5cea374855eed9711c61a16"
+    "sha256": "96b96f9301a80e2840ed5c0dda61b285f07c0db07c0f09934a99ef720cbf7404"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
@@ -449,7 +449,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/view-comments/view-comments.component.html",
-    "sha256": "f5f4e482b3d477b5435698d7adee882d6e126307c5953f10ac6e734d80af1f80"
+    "sha256": "1b61a160abfea706211e8d7cf9b6712a5ba95a60d040a96c1ec42dbf11fd1213"
   },
   {
     "path": "libs/customer/feature/src/lib/view-comments/view-comments.component.scss",
@@ -929,7 +929,7 @@
   },
   {
     "path": "libs/user/api/shared/src/lib/user.service.ts",
-    "sha256": "50624769c2eb574d3b223dec2301e0e2dc1109c7006d0c12351a43b33f7161c0"
+    "sha256": "8d13a88cb33e2187cfdbf19eff85e91894e4d92baacf822df888466ca842ab5b"
   },
   {
     "path": "libs/user/feature/src/index.ts",
@@ -1117,7 +1117,7 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "def4887a4e4a96994d95deb8f5ffa740a245b9da4b9663759fc545bb6d614185"
+    "sha256": "bad84ac6e11cefce7a260332a1af3b21f5d4126b2b3d73a7eb9159c6f6332970"
   },
   {
     "path": "test/workspace-rules.test.cjs",

@@ -199,7 +199,7 @@ export class CustomerApiHandlersController {
       total,
       listData: rows.map((row) => ({
         ...row,
-        author: this.users.profile(
+        author: this.users.authorProfile(
           authors.find((user) => user.id === row.authorId),
         ),
       })),
@@ -217,8 +217,9 @@ export class CustomerApiHandlersController {
       detailData: {
         ...row,
         jobList: jobs.map((job) => job.name),
-        author: this.users.profile(
-          await this.users.findOne({ id: row.authorId }),
+        // A missing value would match any account as a query criterion, so only look up stored IDs.
+        author: this.users.authorProfile(
+          row.authorId ? await this.users.findOne({ id: row.authorId }) : null,
         ),
       },
     };
@@ -627,7 +628,7 @@ export class CustomerApiHandlersController {
       listData: rows.map((row) => ({
         ...row,
         jobName: jobs.find((job) => job.jobSlug === row.jobSlug)?.name || '',
-        author: this.users.profile(
+        author: this.users.authorProfile(
           authors.find((user) => user.id === row.authorId),
         ),
       })),
