@@ -190,7 +190,7 @@ export class JobBoardComponent implements OnInit, OnDestroy {
   /** Accepts a job; returns whether its deadline has passed using the API's workspace-local Today. */
   isOverdue(job: any) {
     return (
-      !job.isComplete &&
+      job.lane !== 'complete' &&
       job.dueDate &&
       this.today && job.dueDate < this.today
     );
@@ -214,9 +214,6 @@ export class JobBoardComponent implements OnInit, OnDestroy {
         this.http.put('/api/customers/jobs/' + job.jobSlug, {
           ...job,
           lane,
-          isActive: lane === 'active',
-          isComplete: lane === 'complete',
-          isArchived: lane === 'archived',
         }),
       );
       if (!this.destroyed) this.load();

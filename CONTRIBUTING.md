@@ -8,9 +8,10 @@ Never commit a database, session key, real customer upload, `.env`, credentials,
 
 All database operations share one SQLite connection behind a lock. Inside a transaction callback, use only the supplied `manager`; root repositories deliberately throw there. Do slow work such as password hashing before opening a transaction. TypeORM is pinned exactly because the isolation in `sqlite-transactions.ts` extends its SQLite query runner; run the transaction tests when changing that version.
 
-Relationships are declared once in `libs/shared/api/config/src/lib/relationships.ts`, which the audit loads without a build, so keep it import-free. The foreign key migration has already run on existing databases: a new or changed relationship needs its own migration as well. On tables with foreign keys:
+The original relationships are declared in `libs/shared/api/config/src/lib/relationships.ts`, which the audit loads without a build, so keep it import-free. The foreign key migration builds from that list on every older database, before later tables exist, so never add to it: declare a new relationship separately, give it its own migration, and pass it to `violationQueries` for the audit, as `laneReferences` does. `lifecycle-upgrade.ts` is released migration code in the same way; a new status needs a migration that inserts it into `job_lane` or `customer_lane`, plus the API's list and the screens. On tables with foreign keys:
 
 - Add columns with plain `ALTER TABLE ... ADD COLUMN`. TypeORM's `addColumn` rebuilds the table and fails on generated columns.
+- To key an existing column, add a keyed copy, fill it, drop the original and rename, as `lifecycle-lanes.ts` does.
 - TypeORM suspends key enforcement during every migration. A migration that changes related rows or tables must end with `PRAGMA foreign_key_check` and throw if it returns rows.
 - Name the columns in raw queries instead of selecting `*`, which would expose the generated `...Ref` columns.
 - Never enable `migrationsRun`: `connectDatabase` creates a new database's tables before migrating them.

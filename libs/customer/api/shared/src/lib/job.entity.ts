@@ -19,10 +19,8 @@ export class Job extends BaseEntity {
   @Column({ unique: true }) jobSlug: string;
   @Column({ default: '' }) customerSlug: string;
   @Column({ default: 0 }) count: number;
-  @Column({ default: false }) isActive: boolean;
-  @Column({ default: false }) isComplete: boolean;
-  @Column({ default: false }) isArchived: boolean;
   @Column({ default: '' }) name: string;
   @Column({ default: '' }) body: string;
-  @Column({ default: '' }) lane: string;
+  // The lane is the only status; the lifecycle migration gives it a foreign key.
+  @Column({ default: 'planned' }) lane: 'planned' | 'active' | 'complete' | 'archived';
 }

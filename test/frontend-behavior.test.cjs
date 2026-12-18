@@ -67,6 +67,7 @@ function component(relative) {
       document: { hidden: false },
       confirm: () => false,
       crypto: require('node:crypto').webcrypto,
+      FormData,
     },
     { filename },
   );
@@ -358,7 +359,8 @@ test('job workspace preserves drafts on conflict and saves only the selected job
   assert.equal(writes, 1);
   assert.equal(sent.url, '/api/customers/jobs/roof');
   assert.equal(sent.data.version, 4);
-  assert.equal(sent.data.isActive, true);
+  assert.equal(sent.data.lane, 'active');
+  for (const retired of ['isActive', 'isComplete', 'isArchived']) assert.equal(retired in sent.data, false);
   pending.error({ error: { message: 'This record changed. Reload before saving.' } });
   await saving;
   assert.equal(view.dirty, true);
@@ -635,4 +637,96 @@ test('customer search ignores stale responses and recovers after a failed page',
   assert.equal(list.offset, 25);
   assert.equal(list.loading, false);
   assert.equal(calls[1].search, 'newer');
+});
+
+/** Accepts no input; verifies an avatar upload advances the version only when nobody else changed the edited fields. */
+test('an avatar upload never carries a stale customer form over another edit', async () => {
+  const { EditorComponent } = component('editor/editor.component.ts');
+  for (const [changed, expected] of [[{}, 3], [{ phone: 'Their edit' }, 1]]) {
+    let server;
+    const editor = new EditorComponent({ group }, {
+      /** Accepts a customer URL; returns the current stored customer. */
+      get(url) { return of(url.includes('/jobs') ? { listData: [], total: 0 } : { detailData: { ...server } }); },
+      /** Accepts an avatar; returns success after another person's edit and the avatar's version increase. */
+      post() { server = { ...server, ...changed, version: 3 }; return of({}); },
+    }, { snapshot: { params: { slug: 'customer' } } }, {});
+    server = { ...editor.form.value, name: 'Customer', version: 1 };
+    await editor.ngOnInit();
+    editor.form.value.address = 'My unsaved edit';
+    await editor.uploadAvatar({ target: { files: [new Blob(['avatar'])], value: '' } });
+    assert.equal(editor.form.value.version, expected);
+    assert.equal(editor.form.value.address, 'My unsaved edit');
+    assert.equal(editor.dirty, true);
+    assert.equal(!!editor.error, expected === 1);
+  }
+});
+
+/** Accepts no input; verifies stage filters leave archived customers to the Archived filter. */
+test('lead and completed customer lists exclude archived customers', async () => {
+  const { CustomerListComponent } = component('components/customer-list/customer-list.component.ts');
+  for (const status of ['lead', 'complete']) {
+    let params;
+    const list = new CustomerListComponent({
+      /** Accepts query options; records them and returns an empty page. */
+      get(_url, options) { params = options.params; return of({ listData: [], total: 0 }); },
+    });
+    list.status = status;
+    await list.load();
+    assert.equal(params.isArchived, false);
+  }
+});
+
+/** Accepts no input; verifies the job editor submits the stored lane untouched, whichever it is. */
+test('saving an untouched job never changes its status', async () => {
+  const { JobViewComponent } = component('job-view/job-view.component.ts');
+  for (const lane of ['planned', 'active', 'complete', 'archived']) {
+    let sent;
+    const view = new JobViewComponent({
+      /** Accepts the job update; records it and returns the saved job. */
+      put(_url, data) { sent = data; return of({ data: { ...view.job, ...data } }); },
+    }, {});
+    view.loadHistory = () => {};
+    view.job = { jobSlug: 'work', name: 'Work', body: '', lane, version: 1, taskList: [], labels: [] };
+    view.jobs = [view.job];
+    view.resetDraft();
+    await view.save();
+    assert.equal(sent.lane, lane);
+  }
+});
+
+/** Accepts no input; verifies nothing can be typed into the customer editor while a request will replace its values. */
+test('the customer editor locks every field while a save, archive or restore is pending', () => {
+  const template = fs.readFileSync(path.join(__dirname, '../libs/customer/feature/src/lib/editor/editor.component.html'), 'utf8');
+  const form = template.slice(template.indexOf('<form'), template.indexOf('</form>'));
+  const start = form.indexOf('<fieldset [disabled]="busy">');
+  const end = form.indexOf('</fieldset>');
+  assert.ok(start >= 0 && end > start);
+  for (const field of form.matchAll(/<(input|textarea|select|button)\b/g))
+    assert.ok(field.index > start && field.index < end, field[0]);
+});
+
+/** Accepts no input; verifies archive and restore are versioned actions that wait for unsaved edits. */
+test('customer archive and restore stay separate from editing the stage', async () => {
+  const { EditorComponent } = component('editor/editor.component.ts');
+  const calls = [];
+  let server;
+  const editor = new EditorComponent({ group }, {
+    /** Accepts a customer URL; returns the current stored customer. */
+    get(url) { return of(url.includes('/jobs') ? { listData: [], total: 0 } : { detailData: { ...server } }); },
+    /** Accepts a restore and its version; records it and restores the stored customer. */
+    post(url, data) { calls.push([url, data.version]); server = { ...server, isArchived: false, version: 5 }; return of({}); },
+  }, { snapshot: { params: { slug: 'customer' } } }, {});
+  // Checked before loading, because the form double, unlike Angular, keeps unknown patched keys.
+  assert.equal('isArchived' in editor.form.value, false);
+  server = { ...editor.form.value, name: 'Customer', lane: 'lead', isArchived: true, version: 4 };
+  await editor.ngOnInit();
+  editor.form.value.phone = 'Unsaved';
+  await editor.setArchived(false);
+  assert.deepEqual(calls, []);
+  editor.form.value.phone = server.phone;
+  await editor.setArchived(false);
+  assert.deepEqual(calls, [['/api/customers/customer/restore', 4]]);
+  assert.equal(editor.form.value.lane, 'lead');
+  assert.equal(editor.tcustomer.isArchived, false);
+  assert.equal(editor.dirty, false);
 });

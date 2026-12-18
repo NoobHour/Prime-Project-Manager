@@ -142,7 +142,7 @@
         </select>
         <span *ngIf="archived">
           <a *ngIf="job.customerArchived" [routerLink]="['/editor',job.customerSlug]">Restore customer first</a>
-          <button *ngIf="job.isArchived && !job.customerArchived" type="button" class="btn btn-outline-primary" [disabled]="!!saving" (click)="restore(job)">Restore to Planned</button>
+          <button *ngIf="job.lane === 'archived' && !job.customerArchived" type="button" class="btn btn-outline-primary" [disabled]="!!saving" (click)="restore(job)">Restore to Planned</button>
           <small *ngIf="job.customerArchived">Hidden by customer archive · {{ job.lane | titlecase }}</small>
         </span>
         <button

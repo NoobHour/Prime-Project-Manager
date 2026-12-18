@@ -106,6 +106,7 @@ for (const file of [
   'tools/source-bytes.cjs',
   'tools/audit-workflows.cjs',
   'libs/shared/api/config/src/lib/relationships.ts',
+  'libs/shared/api/config/src/lib/lifecycle-upgrade.ts',
   'docs/WORKSPACE-WORKFLOWS.md',
   'tools/build.cjs',
   'tools/start.cjs',

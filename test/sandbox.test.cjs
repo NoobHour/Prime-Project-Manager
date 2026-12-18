@@ -57,7 +57,7 @@ test('hosted sandbox protects accounts and resets edits and sessions', { timeout
       const res = await request(method, route, {}, a);
       assert.equal(res.status, 403, route + ': ' + await res.text());
     }
-    const created = await request('POST', '/customers', { name: 'Reset proof customer', isActive: true, body: '<p>Demo test</p>' }, a);
+    const created = await request('POST', '/customers', { name: 'Reset proof customer', body: '<p>Demo test</p>' }, a);
     assert.equal(created.status, 201, await created.clone().text() + logs);
     const customer = (await created.json()).data;
     const job = await request('POST', '/customers/' + customer.slug + '/jobs', { name: 'Reset proof job' }, a);

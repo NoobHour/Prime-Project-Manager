@@ -36,6 +36,7 @@
       [class.own-message]="message.authorId === userService.userInfo?.id"
     >
       <a
+        *ngIf="message.author; else unknownAvatar"
         class="message-avatar"
         [routerLink]="'/@' + message.author.username"
         [attr.aria-label]="message.author.username + ' profile'"
@@ -46,13 +47,13 @@
         /><ng-template #initialsAvatar>{{
           initials(message.author.username)
         }}</ng-template></a
-      >
+      ><ng-template #unknownAvatar><span class="message-avatar" aria-hidden="true">?</span></ng-template>
       <div class="message-content">
         <div class="board-label" *ngIf="combined"><a *ngIf="message.jobSlug; else generalBoard" [routerLink]="['/job',message.jobSlug]">{{ message.jobName || boardName(message.jobSlug) }}</a><ng-template #generalBoard>Customer general</ng-template></div>
         <header>
-          <a [routerLink]="'/@' + message.author.username">{{
+          <a *ngIf="message.author; else unknownAuthor" [routerLink]="'/@' + message.author.username">{{
             message.author.username
-          }}</a>
+          }}</a><ng-template #unknownAuthor><span>Unknown author</span></ng-template>
           <time
             [attr.datetime]="message.createdAt"
             [title]="message.createdAt | date: 'medium'"

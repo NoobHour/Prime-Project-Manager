@@ -20,7 +20,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Like, Repository } from 'typeorm';
 import { randomUUID } from 'node:crypto';
-import { jobLifecycle } from './job-lifecycle';
+import { customerLane, customerLanes, jobLane, refuseRetired, retiredCustomerFields } from './lifecycle';
 import { WorkspaceService } from './workspace.service';
 import {
   CustomerService,
@@ -146,7 +146,8 @@ export class CustomerApiHandlersController {
   }
   /** Accepts submitted version and current row; rejects stale edits. */
   private version(data: any, row: any) {
-    if (data.version !== row.version)
+    // Express leaves the body undefined when a request sends none.
+    if (data?.version !== row.version)
       throw new ConflictException('This record changed. Reload before saving.');
   }
   /** Accepts request and owned row; permits author or administrator removal. */
@@ -156,29 +157,33 @@ export class CustomerApiHandlersController {
         'Only the author or an administrator may remove this item.',
       );
   }
-  /** Accepts customer editor values; returns a whitelist of normalized writable properties. */
-  private customerFields(data: any) {
+  /** Accepts customer editor values and any stored customer; returns a whitelist of normalized writable properties. */
+  private customerFields(data: any, row?: Customer) {
     return {
       name: text(data.name, 'Name', 200, true),
       email: email(data.email, true),
       phone: text(data.phone ?? '', 'Phone', 80),
       address: text(data.address ?? '', 'Address', 500),
       body: richText(data.body),
-      isLead: data.isLead === true,
-      isActive: data.isActive === true,
-      isComplete: data.isComplete === true,
-      isArchived: data.isArchived === true,
+      lane: customerLane(data, row),
     };
   }
   /** Accepts query filters; returns bounded customers with a single batched author lookup. */
   @Get('customers') async list(@Query() query: any) {
     const where: any = {};
-    for (const key of ['isLead', 'isActive', 'isComplete', 'isArchived'])
-      if (query[key] !== undefined) {
-        if (!['true', 'false'].includes(String(query[key])))
-          throw new BadRequestException('Invalid status filter.');
-        where[key] = query[key] === 'true';
-      }
+    refuseRetired(query, retiredCustomerFields);
+    if (query.isArchived !== undefined) {
+      if (!['true', 'false'].includes(String(query.isArchived)))
+        throw new BadRequestException('Invalid status filter.');
+      where.isArchived = String(query.isArchived) === 'true';
+    }
+    if (query.lane !== undefined) {
+      if (!customerLanes.includes(query.lane))
+        throw new BadRequestException('Invalid status filter.');
+      where.lane = query.lane;
+      // A customer who left is archived but keeps a stage, so a stage lists only current customers unless asked otherwise.
+      where.isArchived ??= false;
+    }
     if (query.search || query.q)
       where.name = Like(
         '%' + text(query.search || query.q, 'Search', 200) + '%',
@@ -199,7 +204,7 @@ export class CustomerApiHandlersController {
       total,
       listData: rows.map((row) => ({
         ...row,
-        author: this.users.profile(
+        author: this.users.authorProfile(
           authors.find((user) => user.id === row.authorId),
         ),
       })),
@@ -217,8 +222,9 @@ export class CustomerApiHandlersController {
       detailData: {
         ...row,
         jobList: jobs.map((job) => job.name),
-        author: this.users.profile(
-          await this.users.findOne({ id: row.authorId }),
+        // A missing value would match any account as a query criterion, so only look up stored IDs.
+        author: this.users.authorProfile(
+          row.authorId ? await this.users.findOne({ id: row.authorId }) : null,
         ),
       },
     };
@@ -244,7 +250,7 @@ export class CustomerApiHandlersController {
     this.version(data, row);
     const changed = await this.customers.repository.update(
       { id: row.id, version: data.version },
-      { ...this.customerFields(data), version: row.version + 1 },
+      { ...this.customerFields(data, row), version: row.version + 1 },
     );
     if (!changed.affected)
       throw new ConflictException('Customer changed. Reload before saving.');
@@ -260,6 +266,18 @@ export class CustomerApiHandlersController {
     );
     if (!changed.affected) throw new ConflictException('Customer changed. Reload before archiving.');
     return { success: true, data: null };
+  }
+  /** Accepts an archived customer and its version; returns it restored to the stage it had. */
+  @Post('customers/:slug/restore') async restoreCustomer(@Param('slug') slug: string, @Body() data: any) {
+    const row = await this.customer(slug);
+    this.version(data, row);
+    if (!row.isArchived) throw new ConflictException('This customer is not archived.');
+    const changed = await this.customers.repository.update(
+      { id: row.id, version: row.version },
+      { isArchived: false, version: row.version + 1 },
+    );
+    if (!changed.affected) throw new ConflictException('Customer changed. Reload before restoring.');
+    return { success: true, data: await this.customer(slug) };
   }
   /** Accepts customer slug and page; returns jobs attached to that customer. */
   @Get('customers/:slug/jobs') async listJobs(
@@ -283,10 +301,10 @@ export class CustomerApiHandlersController {
       .createQueryBuilder('job')
       .leftJoin('customer', 'customer', 'customer.slug=job.customerSlug')
       .where("((job.workKind='internal' AND job.customerSlug='') OR (job.workKind='customer' AND customer.slug IS NOT NULL))")
-      .andWhere(query.archived === 'true' ? '(customer.isArchived=1 OR job.isArchived=1)' : '(customer.isArchived=0 OR job.workKind=\'internal\') AND job.isArchived=0');
+      .andWhere(query.archived === 'true' ? "(customer.isArchived=1 OR job.lane='archived')" : "(customer.isArchived=0 OR job.workKind='internal') AND job.lane<>'archived'");
     if (query.archived !== 'true') {
-      if (query.complete === 'true') qb.andWhere('job.isComplete=1');
-      else qb.andWhere('job.isComplete=0');
+      if (query.complete === 'true') qb.andWhere("job.lane='complete'");
+      else qb.andWhere("job.lane<>'complete'");
     }
     if (query.attention === 'true')
       qb.andWhere(
@@ -316,14 +334,14 @@ export class CustomerApiHandlersController {
       });
     if (query.overdue === 'true')
       qb.andWhere(
-        "job.dueDate<>'' AND job.dueDate<:today AND job.isComplete=0",
+        "job.dueDate<>'' AND job.dueDate<:today AND job.lane<>'complete'",
         { today },
       );
     const page = paging(query);
     const total = await qb.getCount();
     const rows = await qb
       .orderBy(
-        "CASE WHEN job.dueDate<>'' AND job.dueDate<:sortToday AND job.isComplete=0 THEN 0 ELSE 1 END",
+        "CASE WHEN job.dueDate<>'' AND job.dueDate<:sortToday AND job.lane<>'complete' THEN 0 ELSE 1 END",
         'ASC',
       )
       .setParameter('sortToday', today || '')
@@ -427,7 +445,7 @@ export class CustomerApiHandlersController {
     if (!row) throw new NotFoundException();
     return { success: true, detailData: { ...row, customerSlug: row.customerSlug || null } };
   }
-  /** Accepts job form values; returns validated creation fields with consistent lifecycle flags. */
+  /** Accepts job form values; returns validated creation fields with a single lane. */
   private async newJobFields(data: any) {
     if (!data || typeof data !== 'object' || Array.isArray(data))
       throw new BadRequestException('Enter job details.');
@@ -435,7 +453,7 @@ export class CustomerApiHandlersController {
       name: text(data.name, 'Job name', 200, true),
       body: richText(data.body),
       ...(await this.planning(data)),
-      ...jobLifecycle(data),
+      lane: jobLane(data),
     };
   }
   /** Accepts an authenticated author, job fields and exactly one customer choice; returns the job after saving both records atomically. */
@@ -449,7 +467,7 @@ export class CustomerApiHandlersController {
     if (hasNewCustomer && (!data.customer || typeof data.customer !== 'object' || Array.isArray(data.customer)))
       throw new BadRequestException('Enter customer details.');
     const fields = await this.newJobFields(data.job);
-    const customerFields = hasNewCustomer ? this.customerFields({ ...data.customer, isActive: true, isArchived: false }) : null;
+    const customerFields = hasNewCustomer ? this.customerFields(data.customer) : null;
     // A transaction prevents orphan customers if saving the associated job fails.
     return this.jobs.repository.manager.transaction(
       /** Accepts the transaction manager; returns the saved job, rolling back both inserts on failure. */
@@ -483,10 +501,10 @@ export class CustomerApiHandlersController {
   ) {
     const row = (await this.job(jobSlug)).detailData;
     this.version(data, row);
-    const lifecycle = jobLifecycle(data, row);
+    const lane = jobLane(data, row);
     if ((data.workKind !== undefined && data.workKind !== row.workKind) || (data.customerSlug !== undefined && data.customerSlug !== row.customerSlug))
       throw new BadRequestException('Moving existing work between customers or work kinds is not supported.');
-    if (row.customerSlug && row.isArchived && !lifecycle.isArchived && (await this.customer(row.customerSlug)).isArchived)
+    if (row.customerSlug && row.lane === 'archived' && lane !== 'archived' && (await this.customer(row.customerSlug)).isArchived)
       throw new ConflictException('Restore the customer before restoring this job.');
     const planning = await this.planning(data, row);
     return this.jobs.repository.manager.transaction(
@@ -498,7 +516,7 @@ export class CustomerApiHandlersController {
         name: text(data.name, 'Job name', 200, true),
         body: richText(data.body ?? row.body),
         ...planning,
-        ...lifecycle,
+        lane,
         version: row.version + 1,
       },
     );
@@ -521,7 +539,7 @@ export class CustomerApiHandlersController {
   /** Accepts a job identity and version; restores it to planned work through the same lifecycle and concurrency rules. */
   @Post('jobs/:slug/restore') async restoreJob(@Param('slug') jobSlug: string, @Body() data: any, @Req() req: any) {
     const row = (await this.job(jobSlug)).detailData;
-    if (!row.isArchived) throw new ConflictException('This job is not archived.');
+    if (row.lane !== 'archived') throw new ConflictException('This job is not archived.');
     return this.updateJob(jobSlug, { name: row.name, version: data.version, lane: 'planned' }, req);
   }
   /** Accepts scope, paging and an optional bounded time range or exact identity; returns matching appointments. */
@@ -627,7 +645,7 @@ export class CustomerApiHandlersController {
       listData: rows.map((row) => ({
         ...row,
         jobName: jobs.find((job) => job.jobSlug === row.jobSlug)?.name || '',
-        author: this.users.profile(
+        author: this.users.authorProfile(
           authors.find((user) => user.id === row.authorId),
         ),
       })),

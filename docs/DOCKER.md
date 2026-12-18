@@ -24,7 +24,7 @@ Then run `docker compose up -d`. Compose reads this file; the plain Node launche
 
 ## Update and stop
 
-Back up first, update the source, then run `docker compose up -d --build`. Upgrades are one-way. The first start after an upgrade that changes storage copies the data inside the volume before migrating, so have free space of two to three times the database size and allow extra startup time for large databases. If the upgrade finds broken relationships the container exits and `docker compose logs ppm` lists them; see [repair broken relationships](WORKSPACE-WORKFLOWS.md#repair-broken-relationships). Run `docker compose stop` to stop without removing the container, or `docker compose down` to remove the container/network while keeping the named volume. Keep the Compose project name stable so you continue to use the same volume.
+Back up first, update the source, then run `docker compose up -d --build`. Upgrades are one-way. The first start after an upgrade that changes storage copies the data inside the volume before migrating, so have free space of two to three times the database size and allow extra startup time for large databases. If the upgrade finds broken relationships or conflicting statuses the container exits and `docker compose logs ppm` lists them; see [repair broken relationships](WORKSPACE-WORKFLOWS.md#repair-broken-relationships) and [repair conflicting statuses](WORKSPACE-WORKFLOWS.md#repair-conflicting-statuses). Run `docker compose stop` to stop without removing the container, or `docker compose down` to remove the container/network while keeping the named volume. Keep the Compose project name stable so you continue to use the same volume.
 
 ## Backup and restore
 

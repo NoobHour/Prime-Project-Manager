@@ -246,7 +246,7 @@ export class JobViewComponent implements OnInit, OnDestroy {
     this.draft = {
       name: this.job.name,
       body: this.job.body,
-      lane: this.job.isArchived ? 'archived' : this.job.isComplete ? 'complete' : this.job.lane || 'planned',
+      lane: this.job.lane,
       assigneeId: this.job.assigneeId,
       dueDate: this.job.dueDate,
       priority: this.job.priority,
@@ -267,9 +267,6 @@ export class JobViewComponent implements OnInit, OnDestroy {
         ...this.draft,
         labels: this.labelsText.split(',').map((label) => label.trim()).filter(Boolean),
         version: this.job.version,
-        isActive: this.draft.lane === 'active',
-        isComplete: this.draft.lane === 'complete',
-        isArchived: this.draft.lane === 'archived',
       };
       const result = await firstValueFrom(this.http.put<any>(`/api/customers/jobs/${this.job.jobSlug}`, data));
       this.job = result.data;

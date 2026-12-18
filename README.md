@@ -8,7 +8,7 @@ PPM is intended for small teams that want a self-hosted customer and job workspa
 
 ## Features
 
-- **Customers:** contact information, notes, avatars, leads, search, archive and restore.
+- **Customers:** contact information, notes, avatars, lead/active/completed stages, search, archive and restore that keeps the stage.
 
 - **Job planning:** owners, priorities, deadlines, status changes, completed work and checklists. Filter by owner, priority, status or overdue work; bookmark the filtered URL. Complete checklist items directly on the board.
 
@@ -34,7 +34,7 @@ Customer-wide appointments and files stay in the customer overview; choose a job
 
 Create internal projects without a customer, preview editable templates or duplicate existing work with fresh checklist steps. Add project labels, save private board views, and search customer fields, job titles and file metadata. Follow jobs for a coalesced Updates inbox and structured status, owner and deadline history. Archived work is globally discoverable and deliberately restorable.
 
-An administrator must confirm the workspace timezone in Account → Workspace settings before using My work and Schedule. See [Workspace workflows](docs/WORKSPACE-WORKFLOWS.md) for daily use, scope rules, legacy status auditing and the full backup/restore upgrade procedure.
+An administrator must confirm the workspace timezone in Account → Workspace settings before using My work and Schedule. See [Workspace workflows](docs/WORKSPACE-WORKFLOWS.md) for daily use, scope rules, status auditing and the full backup/restore upgrade procedure.
 
 ## Quick start
 
@@ -124,7 +124,7 @@ Normal data defaults to `%LOCALAPPDATA%\PrimeMgmtOriginal` on Windows and `~/Pri
 
 The data directory contains `prime.sqlite` (including uploaded file bytes) and `session-key` (the private authentication signing key). It can also hold `prime.sqlite-journal` while a write is in progress or after a crash, and automatic pre-upgrade copies in `.ppm-workflow-backups`. Never commit or share this directory.
 
-**Back up or restore:** stop the server, copy the entire data directory, then restart. A journal left by a crash is part of the database: copy it with the database and never delete it by itself. To restore, stop the server and copy the backup into an **empty** directory, because a journal left over from different data can corrupt a restored database. Keep a backup before upgrading: upgrades are one-way, and older versions cannot use an upgraded database. See [upgrade and restore](docs/WORKSPACE-WORKFLOWS.md#upgrade-and-restore). An upgrade refuses, without changing data, if records have broken relationships; see [repair broken relationships](docs/WORKSPACE-WORKFLOWS.md#repair-broken-relationships). Automatic schema creation applies only to a new database.
+**Back up or restore:** stop the server, copy the entire data directory, then restart. A journal left by a crash is part of the database: copy it with the database and never delete it by itself. To restore, stop the server and copy the backup into an **empty** directory, because a journal left over from different data can corrupt a restored database. Keep a backup before upgrading: upgrades are one-way, and older versions cannot use an upgraded database. See [upgrade and restore](docs/WORKSPACE-WORKFLOWS.md#upgrade-and-restore). An upgrade refuses, without changing data, if records have broken relationships or conflicting statuses, so run the audit on a copy first; see [repair broken relationships](docs/WORKSPACE-WORKFLOWS.md#repair-broken-relationships) and [repair conflicting statuses](docs/WORKSPACE-WORKFLOWS.md#repair-conflicting-statuses). Automatic schema creation applies only to a new database.
 
 ## Troubleshooting
 

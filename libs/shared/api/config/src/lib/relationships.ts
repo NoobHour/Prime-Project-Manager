@@ -23,6 +23,7 @@ const resource = (table: string, none = ['']): Relationship[] => [
   optionalUser(table, 'authorId'),
 ];
 
+// The foreign key migration builds from this list on every old database, so a later key must not be added here.
 export const relationships: Relationship[] = [
   optionalUser('customer', 'authorId'),
   { table: 'job', columns: ['customerSlug'], parent: 'customer', key: ['slug'], none: [''] },
@@ -59,15 +60,15 @@ const identities: Record<string, string> = {
 // Columns that earlier upgrades add, with the value those upgrades give existing rows.
 const added: Record<string, string> = { workKind: "'customer'" };
 
-/** Accepts each table's column names, from any schema version; returns queries listing rows that break a relationship. */
-export function violationQueries(schema: Map<string, string[]>) {
+/** Accepts each table's column names, from any schema version, and any later relationships; returns queries listing rows that break one. */
+export function violationQueries(schema: Map<string, string[]>, later: Relationship[] = []) {
   /** Accepts a table and column; returns its SQL value, substituting the upgrade default when absent. */
   const value = (table: string, column: string) =>
     schema.get(table)?.includes(column) ? `t."${column}"` : (added[column] ?? "''");
   /** Accepts a table; returns SQL identifying its rows, using rowid for tables without an ID. */
   const identity = (table: string) => identities[table] ?? (schema.get(table)?.includes('id') ? 't.id' : 't.rowid');
   const queries: { table: string; rule: string; sql: string }[] = [];
-  for (const { table, columns, parent, key, none } of relationships) {
+  for (const { table, columns, parent, key, none } of [...relationships, ...later]) {
     if (!schema.has(table)) continue;
     const values = columns.map((column) => value(table, column));
     const present = none ? ` AND ${values[0]} NOT IN (${none.map((item) => `'${item}'`).join(',')})` : '';

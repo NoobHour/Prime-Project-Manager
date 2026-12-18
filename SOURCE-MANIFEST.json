@@ -21,7 +21,7 @@
   },
   {
     "path": "CONTRIBUTING.md",
-    "sha256": "409408efaa97fbe46241ff63e009a20e8d1003af119d8777e0db98749f28434b"
+    "sha256": "6ddcc3172a77f166af9abb65489c4a108f5c8a22b6098dce4bef88bba40510bc"
   },
   {
     "path": "Dockerfile",
@@ -45,11 +45,11 @@
   },
   {
     "path": "apps/api/src/app/app.module.ts",
-    "sha256": "bbfb06deb3bd6f272e6cdfe771bc1b392d35c3e22c5cbdbefd8db70968528592"
+    "sha256": "ecd8e1bf3df50ded45f1972221a6ef86c7cc6c9d8b455cb41112ca2b99b2a2f5"
   },
   {
     "path": "apps/api/src/demo-seed.ts",
-    "sha256": "715408e51a16c928b3e9f39aff8020d4c862f00ed1fbbc3b8f47d75a0c74aae0"
+    "sha256": "5fece4d15a52587a3ee22b25d0cbcb7fd024f0127201302c48dbce9d7c9a2363"
   },
   {
     "path": "apps/api/src/main.ts",
@@ -169,7 +169,7 @@
   },
   {
     "path": "docs/DOCKER.md",
-    "sha256": "5da778ec244c04e89e6086a38614f1c47795232b399c70d61bdcb52baeb37cbc"
+    "sha256": "bd8b484ef4c2ba57fd7554cd04135b5645b0acdaefe3aacc36d3bfa0e5d3d071"
   },
   {
     "path": "docs/PORTFOLIO-DEMO.md",
@@ -181,11 +181,11 @@
   },
   {
     "path": "docs/PUBLIC-README.md",
-    "sha256": "8eb0de03007b2e70c00ce77e404e92e3e6589f3048314748f7296f2c38263295"
+    "sha256": "5e5171b123a84fa54810de2bf910bfb7f1917df46a4009edae30d4148a1f335c"
   },
   {
     "path": "docs/WORKSPACE-WORKFLOWS.md",
-    "sha256": "d5b9f555e3ad2c3ca2ff283c14a4e913d9fd07c72abf64303c8a1ae5bd006b3a"
+    "sha256": "93fca332931026c0425852112cf239d1de439f4e15dc23ac8225a8dc09bb1bc8"
   },
   {
     "path": "libs/customer/api-interfaces/src/index.ts",
@@ -193,7 +193,7 @@
   },
   {
     "path": "libs/customer/api-interfaces/src/lib/customer-api-interfaces.ts",
-    "sha256": "755b177617f83210ce6f497166c72e3f6c1ead2f470491154d8580cc9ec19318"
+    "sha256": "66d86e8db53259aaaa310433249fc6bcadead5c4fa4b5fd8912a36b92191e22c"
   },
   {
     "path": "libs/customer/api/handlers/src/index.ts",
@@ -201,15 +201,15 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.controller.ts",
-    "sha256": "6095d3d50e59cfbf97609a9ab13ea5f4109060a3b5cea374855eed9711c61a16"
+    "sha256": "230e7cf0dc0decf82f86e2402f3ce4bcf4d348715bddb47c32c3b302e98c94fb"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/customer-api-handlers.module.ts",
     "sha256": "0a0b465b7367a57efb0a5eff89f4edf6eca75e14a69817c0c13a5bd2ee4ce462"
   },
   {
-    "path": "libs/customer/api/handlers/src/lib/job-lifecycle.ts",
-    "sha256": "25567d2bceeb82204424e89c89c3a54fc3689daf1c421b69595223cc73def932"
+    "path": "libs/customer/api/handlers/src/lib/lifecycle.ts",
+    "sha256": "cafe389b33c8f5c61633a7fda04e442eeac72875bcad3d55810a9a1a3396fc30"
   },
   {
     "path": "libs/customer/api/handlers/src/lib/work-tools.controller.ts",
@@ -221,7 +221,7 @@
   },
   {
     "path": "libs/customer/api/handlers/src/lib/workspace.service.ts",
-    "sha256": "738e4b61cf9c8fb140a2170ace69152f4c4a35388356468d30d36700607afd35"
+    "sha256": "48d9c82df4fc96f1e88698854d85cb72027c2481d70e829aa0cfe442dd5e3f50"
   },
   {
     "path": "libs/customer/api/shared/src/index.ts",
@@ -249,7 +249,7 @@
   },
   {
     "path": "libs/customer/api/shared/src/lib/customer.entity.ts",
-    "sha256": "beb0c82b3de2939742b40f8180c6ef21fd450c556d075c42818e7b64e021ce09"
+    "sha256": "5a5300ed4713786b6c67f8a5a53555db243433678b59f5389ad2fe97a2d33cdc"
   },
   {
     "path": "libs/customer/api/shared/src/lib/customer.service.ts",
@@ -269,7 +269,7 @@
   },
   {
     "path": "libs/customer/api/shared/src/lib/job.entity.ts",
-    "sha256": "7aeca2fd440c4917619248fb95877bd000e66812994d59688cbbe7d974d5b590"
+    "sha256": "dbd5933524e819ee4858a8b02262d38220b8582f2329e72ad2135d7d02609ab8"
   },
   {
     "path": "libs/customer/api/shared/src/lib/job.service.ts",
@@ -321,7 +321,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-item/customer-item.component.html",
-    "sha256": "349443bb3be5c1e6b04ae9ee4b6519be4bcfc70b75bd020abec58418a847bfc3"
+    "sha256": "7b4630ecf6637f38e246b3124d69a8340bec85746d01b1021ff8043aa3210244"
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-item/customer-item.component.scss",
@@ -345,7 +345,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.component.ts",
-    "sha256": "020788180d4dd209ad848f71d2a68f9c54cfbf9b1131fcc166442f764d1e71fa"
+    "sha256": "7c057e8e9073e42f2f9d8ab28b8d95c0c5f5abb77cf98b85ac692b60cc9129a7"
   },
   {
     "path": "libs/customer/feature/src/lib/components/customer-list/customer-list.module.ts",
@@ -389,7 +389,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.html",
-    "sha256": "e40a1c7e09ce706bb7f2e961d91fcdf811f8ca97347d1e43b94d4e0b8beff459"
+    "sha256": "2b778e76ef57bf9b15f1e4c1e95c1ad1596598ad024ee8ef7c636d0fa885aff6"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.scss",
@@ -397,7 +397,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.component.ts",
-    "sha256": "2718df3d4603c98e2fb4d6a93caf19642c3c4668ce58007003355e51f76897a6"
+    "sha256": "a69ffed8837104e69318b419b1ada7e133875c15e963300b4a129d3faecf6a34"
   },
   {
     "path": "libs/customer/feature/src/lib/editor/editor.module.ts",
@@ -421,11 +421,11 @@
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.html",
-    "sha256": "301abd1d73f94a9acecc7acc9df36700e9b3733603fad912843e30525ddb6757"
+    "sha256": "840b44aa19d50b8defedef02572c1c3f2688012712ba9aa89ad5622c12acffdf"
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.module.ts",
-    "sha256": "08f5b0ffbd93d85d129da6a796d10b3dbe6b20f22b2aae90511eb3ad408d6b98"
+    "sha256": "3e3d6be26bb5ead4af5a469b4f275a156c3216efa51b7703e3005122f222d7e2"
   },
   {
     "path": "libs/customer/feature/src/lib/job-board.scss",
@@ -441,7 +441,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/job-view/job-view.component.ts",
-    "sha256": "417f580d5eac0b4ec8ccf521a23098c339a0432fb876e79c3046613c831d58fd"
+    "sha256": "a04ce28cd0fd9375e0a5eaca6076b33a7ec00a0b857c398ba703f44ec76f098a"
   },
   {
     "path": "libs/customer/feature/src/lib/job-view/job-view.module.ts",
@@ -449,7 +449,7 @@
   },
   {
     "path": "libs/customer/feature/src/lib/view-comments/view-comments.component.html",
-    "sha256": "f5f4e482b3d477b5435698d7adee882d6e126307c5953f10ac6e734d80af1f80"
+    "sha256": "1b61a160abfea706211e8d7cf9b6712a5ba95a60d040a96c1ec42dbf11fd1213"
   },
   {
     "path": "libs/customer/feature/src/lib/view-comments/view-comments.component.scss",
@@ -496,6 +496,10 @@
     "sha256": "d44819dbc3717ded47081f725632201f1a9f984b8315420e40d87a7781cec33a"
   },
   {
+    "path": "libs/shared/api/config/src/lib/lifecycle-upgrade.ts",
+    "sha256": "2c1d4cc87092c5f54b4c51076455d4c10d4dae5b087f27a2a2513958a0e1980b"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/migrations/file-content.ts",
     "sha256": "76598bbdb4341114da45f6b9033fd31e6910d193c5f7ccc57c96af590a5d89fb"
   },
@@ -512,6 +516,10 @@
     "sha256": "6175fed418e6a258549287301c60aee9fc2a7d2cef7c0726622ffbd8a1a5a1b2"
   },
   {
+    "path": "libs/shared/api/config/src/lib/migrations/lifecycle-lanes.ts",
+    "sha256": "04028c80aa04e5949e948fdfb8cda832ee6717e376ef3df716cc9579b58fdd08"
+  },
+  {
     "path": "libs/shared/api/config/src/lib/migrations/planning-fields.ts",
     "sha256": "b685188abcda7c9cf5fdec7bf64d4e6acc1ab3f9ef3134ebe46aa79c9ab55092"
   },
@@ -521,11 +529,11 @@
   },
   {
     "path": "libs/shared/api/config/src/lib/prepare-database.ts",
-    "sha256": "1456523e2e948c2a2ce970127c7bec90094600998ab56052add85ba2836b7a14"
+    "sha256": "41540eb3563a86dcad199f3b9f1ccaa3026437cd0e1f19fdc0a3bf8ba1257db4"
   },
   {
     "path": "libs/shared/api/config/src/lib/relationships.ts",
-    "sha256": "166db34e01972e2332dfedee4ef1f16e68f9ff5219997adede963b7200ea9ea0"
+    "sha256": "8f2eba348b44d564bcced09de4df8bea230cb120540a5bf4da1e49f78aa609c3"
   },
   {
     "path": "libs/shared/api/config/src/lib/runtime.ts",
@@ -929,7 +937,7 @@
   },
   {
     "path": "libs/user/api/shared/src/lib/user.service.ts",
-    "sha256": "50624769c2eb574d3b223dec2301e0e2dc1109c7006d0c12351a43b33f7161c0"
+    "sha256": "8d13a88cb33e2187cfdbf19eff85e91894e4d92baacf822df888466ca842ab5b"
   },
   {
     "path": "libs/user/feature/src/index.ts",
@@ -1085,7 +1093,11 @@
   },
   {
     "path": "test/frontend-behavior.test.cjs",
-    "sha256": "1dd3ba13211156c7e4e7a3edf6fe5aa288a1e9c274b0ceb70450f1661523c03c"
+    "sha256": "65013cf94993647e45cd4898025f52876a607aeafa4731c5f3cb3783cd64a5e3"
+  },
+  {
+    "path": "test/lifecycle.test.cjs",
+    "sha256": "6eca0660e764547143c3a33bef1fd1dcdd6e8afb234b830f921c756e2ba71d60"
   },
   {
     "path": "test/migrations.test.cjs",
@@ -1109,7 +1121,7 @@
   },
   {
     "path": "test/sandbox.test.cjs",
-    "sha256": "2c82760c8d83e32deeec4aeeb36d7869d0f4a588bf47295665991b66a966f367"
+    "sha256": "ab39f332939722446e6dce021fedbce3e208e33d9d8a979362740cd5ed857c4d"
   },
   {
     "path": "test/transactions.test.cjs",
@@ -1117,15 +1129,15 @@
   },
   {
     "path": "test/workflows.test.cjs",
-    "sha256": "def4887a4e4a96994d95deb8f5ffa740a245b9da4b9663759fc545bb6d614185"
+    "sha256": "f955dca225bc8d4189618c89caa4c89ec49e00f2de44442af104b39faa965026"
   },
   {
     "path": "test/workspace-rules.test.cjs",
-    "sha256": "645fca995bd91981f14926dd6d5d25e7c0809cfafad8a1e222d4a2138e74787c"
+    "sha256": "b7ad05da110f77b85da63e48633e6219d6693cada99ff722f26d249c37a163a3"
   },
   {
     "path": "tools/audit-workflows.cjs",
-    "sha256": "935b3c23675f247431d3f9012c01860dc63c50bb1d95a5cf95df6bc907987b41"
+    "sha256": "fff5c61061a4d2fbeb6821b4a715a55a38cf599f43714ba458b40fe06e626a01"
   },
   {
     "path": "tools/build.cjs",
@@ -1149,7 +1161,7 @@
   },
   {
     "path": "tools/prepare-public.cjs",
-    "sha256": "71c839a373163df2bd438e9e4c441f76a8d71729e422337bb9c62ee56c7546a6"
+    "sha256": "7e74cb74438bc8dee42b22dc820ab376b16c8f492028b6cb1e8953e6cab25c34"
   },
   {
     "path": "tools/sandbox.cjs",
@@ -1169,7 +1181,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "8eb0de03007b2e70c00ce77e404e92e3e6589f3048314748f7296f2c38263295"
+    "sha256": "5e5171b123a84fa54810de2bf910bfb7f1917df46a4009edae30d4148a1f335c"
   },
   {
     "path": ".gitignore",

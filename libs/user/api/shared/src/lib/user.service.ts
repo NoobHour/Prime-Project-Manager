@@ -51,6 +51,10 @@ export class UserService extends BaseService<User> {
       createdAt: user.createdAt,
     };
   }
+  /** Accepts a record's author when one exists; returns its public profile, or null because records may have no author. */
+  authorProfile(user?: User | null) {
+    return user ? this.profile(user) : null;
+  }
   /** Accepts a user and response; writes a signed HttpOnly cookie and returns profile plus CSRF token. */
   async session(user: User, res: any) {
     const signed = await this.jwt.signAsync(

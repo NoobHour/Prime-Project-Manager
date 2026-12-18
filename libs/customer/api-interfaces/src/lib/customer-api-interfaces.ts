@@ -1,6 +1,7 @@
 import { IBase } from '@mgmt/shared/client-server';
 import { IProfile } from '@mgmt/user/api-interfaces';
 import { Length } from 'class-validator';
+export type ICustomerLane = 'lead' | 'active' | 'complete';
 export abstract class ICustomer extends IBase {
   slug: string;
   name: string;
@@ -8,17 +9,14 @@ export abstract class ICustomer extends IBase {
   body: string;
   jobList: string[];
   calendar: string[];
-  author: IProfile;
+  // Null when the record has no author.
+  author: IProfile | null;
   phone: string;
   address: string;
-  isLead: boolean;
-  isActive: boolean;
-  isComplete: boolean;
-  // Server lifecycle flag used by customer overview cards.
+  // Separate from the stage, so restoring returns a customer to its lane.
   isArchived: boolean;
   avatar: string;
-  level: string;
-  lane: string;
+  lane: ICustomerLane;
   cstmrFilesShortL: string[];
 }
 
@@ -33,9 +31,7 @@ export abstract class INewCustomer {
   calendar: string[];
   phone: string;
   address: string;
-  isLead: boolean;
-  isActive: boolean;
-  isComplete: boolean;
+  lane?: ICustomerLane;
 }
 
 export abstract class IUpdateCustomer {
@@ -49,18 +45,14 @@ export abstract class IUpdateCustomer {
   calendar: string[];
   phone: string;
   address: string;
-  isLead: boolean;
-  isActive: boolean;
-  isComplete: boolean;
   avatar: string;
-  level: string;
-  lane: string;
+  lane?: ICustomerLane;
   cstmrFilesShortL: string[];
 }
 
 export abstract class IComment extends IBase {
   body: string;
-  author: IProfile;
+  author: IProfile | null;
 }
 
 export abstract class INewComment {
@@ -80,9 +72,6 @@ export abstract class IJob extends IBase {
   taskList: { id: string; title: string; done: boolean }[];
   body: string;
   jobSlug: string;
-  isActive: boolean;
-  isComplete: boolean;
-  isArchived: boolean;
   name: string;
 }
 
@@ -112,9 +101,7 @@ export interface IAgendaEntry { type: 'appointment' | 'deadline'; id: string; ti
 export abstract class IUpdateJob {
   customerSlug: string;
   jobSlug: string;
-  isActive: boolean;
-  isComplete: boolean;
-  isArchived: boolean;
+  lane?: IJob['lane'];
   name: string;
   count: number;
 }

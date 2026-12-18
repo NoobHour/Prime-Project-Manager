@@ -13,12 +13,9 @@ export class Customer extends BaseEntity {
   @Column({ type: 'simple-json', default: '[]' }) calendar: string[];
   @Column({ default: '' }) phone: string;
   @Column({ default: '' }) address: string;
-  @Column({ default: false }) isLead: boolean;
-  @Column({ default: false }) isActive: boolean;
-  @Column({ default: false }) isComplete: boolean;
   @Column({ default: '' }) avatar: string;
-  @Column({ default: '' }) level: string;
-  @Column({ default: '' }) lane: string;
+  // The lifecycle migration gives lane its foreign key. Archival is separate, so restoring keeps the stage.
+  @Column({ default: 'active' }) lane: 'lead' | 'active' | 'complete';
   @Column({ default: false }) isArchived: boolean;
   @Column({ type: 'simple-json', default: '[]' }) cstmrFilesShortL: string[];
 }

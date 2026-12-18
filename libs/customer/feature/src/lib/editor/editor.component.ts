@@ -37,10 +37,7 @@ export class EditorComponent implements OnInit {
       address: [''],
       email: ['', Validators.email],
       body: [''],
-      isLead: [false],
-      isActive: [true],
-      isComplete: [false],
-      isArchived: [false],
+      lane: ['active'],
       version: [null],
     });
     this.savedForm = JSON.stringify(this.form.value);
@@ -97,6 +94,24 @@ export class EditorComponent implements OnInit {
       this.busy = false;
     }
   }
+  /** Accepts the wanted archive state; archives or restores the saved customer, leaving its stage and contact details unchanged. */
+  async setArchived(archived: boolean) {
+    if (this.busy || this.dirty || !this.tcustomer) return;
+    if (archived && !confirm('Archive this customer? Their jobs leave active views but keep their original status and history.')) return;
+    this.busy = true;
+    this.error = this.notice = '';
+    const url = '/api/customers/' + this.custSlug;
+    const body = { version: this.form.value.version };
+    try {
+      await firstValueFrom(archived ? this.http.delete(url, { body }) : this.http.post(url + '/restore', body));
+      await this.loadCustomer();
+      if (!this.error) this.notice = archived ? 'Customer archived.' : 'Customer restored.';
+    } catch (e) {
+      this.error = e.error?.message || 'Could not change whether this customer is archived.';
+    } finally {
+      this.busy = false;
+    }
+  }
   /** Accepts no input; returns whether customer fields differ from their last confirmed save. */
   get dirty() { return JSON.stringify(this.form.value) !== this.savedForm; }
   /** Accepts no input; returns permission to leave, or a pending discard decision that protects customer edits. */
@@ -135,10 +150,16 @@ export class EditorComponent implements OnInit {
       const result = await firstValueFrom(
         this.http.get<any>('/api/customers/' + this.custSlug),
       );
+      const saved = JSON.parse(this.savedForm);
       this.tcustomer = result.detailData;
+      // Advancing the version past someone else's edit would let the next save silently undo it.
+      if (Object.keys(saved).some((key) => key !== 'version' && saved[key] !== result.detailData[key])) {
+        this.error = 'Someone else changed this customer. The avatar was saved; copy your edits, then reload before saving.';
+        return;
+      }
       this.form.patchValue({ version: result.detailData.version });
       // Uploading an avatar advances only the baseline version, preserving dirty contact fields.
-      this.savedForm = JSON.stringify({ ...JSON.parse(this.savedForm), version: result.detailData.version });
+      this.savedForm = JSON.stringify({ ...saved, version: result.detailData.version });
     } catch (e) {
       this.error = e.error?.message || 'Could not upload avatar.';
     } finally {
